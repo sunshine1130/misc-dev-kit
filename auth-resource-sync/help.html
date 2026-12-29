@@ -2,433 +2,387 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Auth Resource Sync - 使用说明</title>
   <style>
+    :root { --blue: #1677ff; --green: #389e0d; --orange: #d46b08; --red: #cf1322; --muted: #6b7785; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      max-width: 800px;
       margin: 0 auto;
-      padding: 24px;
-      line-height: 1.8;
-      color: #333;
+      max-width: 980px;
+      padding: 28px 24px 56px;
+      color: #1f2329;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       font-size: 14px;
+      line-height: 1.75;
+      background: #fff;
     }
-    h1 { font-size: 22px; color: #1890ff; margin-bottom: 4px; }
-    h2 { font-size: 17px; color: #333; margin-top: 28px; border-bottom: 2px solid #1890ff; padding-bottom: 6px; }
-    h3 { font-size: 15px; color: #555; margin-top: 20px; }
-    .step {
-      background: #fafafa;
-      border-left: 4px solid #1890ff;
-      padding: 12px 16px;
-      margin: 10px 0;
-      border-radius: 0 6px 6px 0;
-    }
-    .step-num {
-      display: inline-block;
-      width: 24px;
-      height: 24px;
-      background: #1890ff;
-      color: #fff;
-      text-align: center;
-      border-radius: 50%;
-      font-size: 13px;
-      line-height: 24px;
-      margin-right: 8px;
-      font-weight: bold;
-    }
-    .step-title { font-weight: 600; color: #1890ff; }
-    .note {
-      background: #fffbe6;
-      border: 1px solid #ffe58f;
-      border-radius: 6px;
-      padding: 10px 14px;
-      margin: 12px 0;
-      font-size: 13px;
-    }
-    .note::before { content: '\01F4A1 '; }
-    .warn {
-      background: #fff2f0;
-      border: 1px solid #ffccc7;
-      border-radius: 6px;
-      padding: 10px 14px;
-      margin: 12px 0;
-      font-size: 13px;
-    }
-    .warn::before { content: '\026A0\FE0F '; }
-    ul { padding-left: 20px; }
-    li { margin: 5px 0; }
-    code {
-      background: #f5f5f5;
-      padding: 1px 6px;
-      border-radius: 3px;
-      font-size: 12px;
-      font-family: 'Consolas', 'Monaco', monospace;
-      color: #d4380d;
-    }
-    .kbd {
-      background: #eee;
-      border: 1px solid #ccc;
-      border-bottom: 2px solid #bbb;
-      border-radius: 3px;
-      padding: 1px 6px;
-      font-size: 11px;
-      margin: 0 2px;
-    }
-    table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-    th, td { border: 1px solid #e8e8e8; padding: 7px 10px; font-size: 13px; text-align: left; }
-    th { background: #fafafa; font-weight: 600; }
-    .green { color: #52c41a; font-weight: 600; }
-    .yellow { color: #faad14; font-weight: 600; }
-    .dim { color: #888; }
+    h1 { margin: 0 0 6px; color: var(--blue); font-size: 26px; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    h2 { margin: 34px 0 12px; padding-bottom: 7px; border-bottom: 2px solid var(--blue); font-size: 19px; }
+    h3 { margin: 22px 0 8px; font-size: 15px; color: #303a45; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    code { padding: 1px 5px; border-radius: 3px; background: #f2f5fa; color: #d4380d; font: 12px/1.5 Consolas, Monaco, monospace; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; margin: 0 0 8px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafcff; }
+    .toc a { color: var(--blue); text-decoration: none; font-size: 13px; }
+    .toc a:hover { text-decoration: underline; }
+    .lead { padding: 12px 14px; margin: 10px 0; border-left: 4px solid var(--blue); border-radius: 0 7px 7px 0; background: #f5f9ff; }
+    .step { padding: 12px 16px; margin: 10px 0; border-left: 4px solid var(--blue); border-radius: 0 7px 7px 0; background: #fafcff; }
+    .step-num { display: inline-block; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--blue); color: #fff; text-align: center; line-height: 24px; font-size: 13px; font-weight: 700; }
+    .step-title { color: var(--blue); font-weight: 700; }
+    .note { margin: 12px 0; padding: 10px 14px; border: 1px solid #ffe58f; border-radius: 7px; background: #fffbe6; font-size: 13px; }
+    .note::before { content: '💡 '; }
+    .warn { margin: 12px 0; padding: 10px 14px; border: 1px solid #ffccc7; border-radius: 7px; background: #fff2f0; font-size: 13px; }
+    .warn::before { content: '⚠️ '; }
+    .ok { color: var(--green); font-weight: 600; }
+    .bad { color: var(--red); font-weight: 600; }
+    .warn-text { color: var(--orange); font-weight: 600; }
+    .dim { color: #8c98a4; }
+    table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #fafafa; font-weight: 700; color: #434343; }
+    .kbd { display: inline-block; padding: 1px 6px; border: 1px solid #d9d9d9; border-bottom-width: 2px; border-radius: 3px; background: #fff; font-size: 11px; }
+    .flow { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: #f7f9fc; color: #434343; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; white-space: pre-wrap; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    .card h3 { margin-top: 0; }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; background: #e6f4ff; color: #1677ff; font-size: 12px; }
+    .checklist li { margin: 5px 0; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #e5e7eb; color: #8c98a4; text-align: center; font-size: 12px; }
+    @media (max-width: 700px) { body { padding: 18px 14px 40px; } .two-col { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <h1>Auth Resource Sync</h1>
-  <p>面板有两个能力，顶部页签切换：</p>
+  <h1>Auth Resource Sync 使用手册</h1>
+  <p class="subtitle">权限资源与用户权限的跨环境同步工具 · 版本 <span id="help-version">-</span></p>
+
+  <div class="toc">
+    <a href="#choose">1. 先选对功能</a>
+    <a href="#start">2. 打开与引导</a>
+    <a href="#resource">3. 资源同步</a>
+    <a href="#user">4. 用户权限同步</a>
+    <a href="#safety">5. 安全规则</a>
+    <a href="#panel">6. 面板按钮速查</a>
+    <a href="#types">7. 节点类型</a>
+    <a href="#faq">8. 常见问题</a>
+    <a href="#checklist">9. 操作前检查清单</a>
+  </div>
+
+  <div class="lead">
+    这个扩展有<strong>两个独立功能</strong>，都在同一个面板里：<br>
+    📦 <strong>资源同步</strong>：搬运“权限资源树”（目录 / 菜单 / 按钮 / 字段 / 数据），适合把一个功能模块从源环境复制到目标环境。<br>
+    👤 <strong>用户权限同步</strong>：复制“某个账号的应用 + 角色”，适合给账号补权限或跨环境对齐账号权限。
+  </div>
+
+  <h2 id="choose">1. 先选对功能：我该用哪个页签？</h2>
+  <table>
+    <thead><tr><th>我想做什么</th><th>用哪个页签</th><th>用哪个模式</th></tr></thead>
+    <tbody>
+      <tr><td>把源环境一整套功能（目录 + 菜单 + 按钮 + 字段）搬到目标环境</td><td>📦 资源同步</td><td>批量模式</td></tr>
+      <tr><td>源/目标都有同名节点，只想把源节点配置覆盖到目标节点</td><td>📦 资源同步</td><td>单点模式</td></tr>
+      <tr><td>把自己的账号改成和另一个账号的应用/角色一样</td><td>👤 用户权限同步</td><td>同环境自动直连</td></tr>
+      <tr><td>在 dev 配好账号，到 test 给同账号配一样的应用 + 角色</td><td>👤 用户权限同步</td><td>跨环境自动按编码映射</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="start">2. 第一次使用：打开方式与面板引导</h2>
+  <div class="step">
+    <span class="step-num">1</span><span class="step-title">打开 auth 权限管理页面</span>
+    <p>浏览器地址需要包含 <code>/MF_auth/</code>（例如应用管理、角色管理、用户管理）。插件页面右下角会出现蓝色 🔗 圆形按钮，点击展开面板。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span><span class="step-title">先看面板里的「🎯 引导」</span>
+    <p>面板头部有 <span class="tag">🎯 引导</span> 按钮，点开会用 12 步漫游依次高亮：两个页签分工、资源同步的采集/选节点/模式/队列、用户权限同步的采集/差异/执行撤销、环境只读保护。支持「上一步 / 下一步 / 跳过」，按 <span class="kbd">Esc</span> 可关闭；关闭后会回到进入引导前的页签。</p>
+    <p class="dim">引导只负责讲解和高亮，不会替你点采集、执行或修改数据。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span><span class="step-title">需要文字细节时点「❓」</span>
+    <p>头部 <span class="tag">❓</span> 会打开本手册。记不清操作顺序时，先看「操作前检查清单」；不确定按钮作用时，看「面板按钮速查」。</p>
+  </div>
+
+  <h2 id="resource">3. 资源同步：搬运目录 / 菜单 / 按钮 / 字段 / 数据</h2>
+  <h3>3.1 快速开始（按顺序做）</h3>
+  <div class="step">
+    <span class="step-num">1</span><span class="step-title">在源环境打开应用资源管理页</span>
+    <p>进入某个应用的「资源管理」标签页，确认资源树已经显示。面板头部会显示当前环境；<code>appId</code> 留空一般会自动检测。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span><span class="step-title">点「采集源数据」</span>
+    <p>把源环境当前应用的完整资源树采集到面板左侧。采集成功后「源数据」显示节点数量，展开树可以搜索节点。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span><span class="step-title">切到目标环境的同一应用，点「采集目标数据」</span>
+    <p>目标环境也要先打开相同应用的资源页；采集后右侧显示目标树。若 <code>appId</code> 检测不到，可在面板工具栏手动输入。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">4</span><span class="step-title">左侧勾选源节点、右侧选择目标父节点</span>
+    <p>勾选父节点会连带所有子孙；左侧可以搜索/展开/全选。右侧选中的目标节点会高亮，底部显示路径；目标父节点只能是目录/菜单，不能是按钮/字段。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">5</span><span class="step-title">加入队列并执行</span>
+    <p>选择批量或单点模式 → 对应按钮加入队列 → 核对右侧队列 → 点「执行队列」。执行过程看日志；资源同步没有撤销，执行前务必确认队列和日志。</p>
+  </div>
+
+  <h3>3.2 两种模式怎么选</h3>
+  <table>
+    <thead><tr><th>模式</th><th>做什么</th><th>操作</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>批量同步</strong>（默认）</td>
+        <td>把一整块功能（父节点 + 所有子孙）搬到目标环境；目标不存在则新增，存在则更新</td>
+        <td>左侧勾选源节点（可勾多个）→ 右侧点选目标父节点 → 「加入批量队列」→ 「执行队列」</td>
+        <td>按 BFS 先父后子；子树一起同步</td>
+      </tr>
+      <tr>
+        <td><strong>单点更新</strong></td>
+        <td>把源环境<strong>一个节点</strong>的配置覆盖到目标环境对应节点，不动子节点</td>
+        <td>左侧只勾一个源节点 → 右侧点选同类型目标节点 → 「更新到选中节点」→ 「执行队列」</td>
+        <td>源/目标类型必须一致；字段/数据节点的明细列表会一起覆盖</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="warn">批量是“搬运整棵子树”，单点是“点对点覆盖单个节点”。单点不会自动更新子节点；子节点不要时不要在左侧连带勾选。</div>
+
+  <h3>3.3 同步策略：先匹配，再决定新增或更新</h3>
+  <table>
+    <thead><tr><th>节点类型</th><th>匹配键</th><th>匹配到怎么办</th><th>匹配不到怎么办</th></tr></thead>
+    <tbody>
+      <tr><td>目录（type=1）</td><td><code>parentId + name</code></td><td rowspan="5">比较字段：有差异更新，完全一致跳过</td><td rowspan="5">新增节点</td></tr>
+      <tr><td>菜单（type=2）</td><td><code>parentId + path</code></td></tr>
+      <tr><td>按钮（type=3）</td><td><code>parentId + perms</code></td></tr>
+      <tr><td>字段（type=4）</td><td><code>parentId + code</code></td></tr>
+      <tr><td>数据（type=5）</td><td><code>parentId + code</code></td></tr>
+    </tbody>
+  </table>
   <ul>
-    <li><strong>📦 资源同步</strong>：把权限资源（路由目录/菜单/按钮/字段权限/数据权限）从一个环境同步到另一个环境。典型场景：开发环境 → 测试环境。</li>
-    <li><strong>👤 用户权限同步</strong>：把某个账号的「应用 + 角色」复制到另一个账号 —— 同环境复制，或跨环境复制到另一个环境的同账号。</li>
+    <li>同步顺序是 BFS（先父后子），保证新建子节点的 <code>parentId</code> 指向已创建父节点。</li>
+    <li>目标节点被删除时，匹配失败会按“新增”处理。</li>
+    <li>若源/目标权限字符（<code>perms</code>）不一致，会被识别为新节点而不是更新 —— 这种情况建议到目标页面手工改权限字符。</li>
+    <li>资源同步按节点逐个 upsert，**没有整棵树快照和撤销**；请依赖队列核对和执行前确认。</li>
   </ul>
 
-  <!-- ====== 用户权限同步 ====== -->
-  <h2>用户权限同步（应用 + 角色）</h2>
-  <p>把「源账号」的应用与角色复制给「目标账号」。面板顶部切到 <code>👤 用户权限同步</code>。</p>
-  <p>典型场景：① 跨环境 —— dev 的某个账号想在 test 配成一样；② 同环境 —— 把自己的账号改成与另一个账号完全一致。</p>
+  <h2 id="user">4. 用户权限同步：复制账号的「应用 + 角色」</h2>
+  <h3>4.1 两种场景</h3>
+  <table>
+    <thead><tr><th>场景</th><th>同步方式（自动判定）</th><th>映射依据</th></tr></thead>
+    <tbody>
+      <tr><td>源账号和目标账号在<strong>同一环境</strong></td><td>按 ID 直连</td><td>直接使用应用/角色 ID，最可靠</td></tr>
+      <tr><td>源账号和目标账号在<strong>不同环境</strong></td><td>按编码映射</td><td><code>appCode</code> 与 <code>appCode + roleCode</code> 到目标环境现场查 ID</td></tr>
+    </tbody>
+  </table>
+  <p class="dim">方式由两个快照的宿主环境自动判定，不需要手选；同一环境按编码映射也只是把 ID 翻成编码再翻回来，反而不如 ID 直连直接。</p>
+
+  <h3>4.2 操作步骤</h3>
+  <div class="step">
+    <span class="step-num">1</span><span class="step-title">在源环境采集源账号</span>
+    <p>切到面板「👤 用户权限同步」→ 输入源账号（模板账号）→ 点「采集源账号」。如果源账号是参照对象，不要填成自己要改的账号（除非就是自己照抄自己）。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span><span class="step-title">到目标环境（或同环境）采集目标账号</span>
+    <p>输入要被修改的目标账号 → 点「采集目标账号」。跨环境时必须在<strong>目标环境页面</strong>采集目标账号：插件使用当前页面的登录态和接口地址。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span><span class="step-title">看差异预览</span>
+    <p>两个账号都采集后自动算差异。重点看红色 ✖「将移除」；绿色 ✚ 是新增；⚠ 是无法映射、会被跳过。底部「源:」/「目标:」两行显示的是已采集快照及其环境。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">4</span><span class="step-title">执行并确认</span>
+    <p>点「执行同步」，按弹窗确认。执行后自动回读校验目标账号，日志里确认结果；不要只看“提交成功”。</p>
+  </div>
+
+  <div class="note">
+    <strong>环境徽标与快照：</strong>两个环境经常有同名账号，输入框旁会用环境简称和颜色标明快照来自哪个环境（dev 蓝 / test 绿 / uat 橙 / prod 红，其他按域名哈希取色）。<br>
+    输入框里改了字但没重新点「采集」时，徽标会变成灰色「⚠ 待采集」、预览作废、执行按钮置灰，摘要行提示「输入框已改，此快照待重新采集」。务必重新采集。<br>
+    快照会跨页面保留（否则跨环境切页就丢了），采集超过 24 小时会提示建议重新采集。
+  </div>
+
+  <h3>4.3 差异预览标记</h3>
+  <table>
+    <thead><tr><th>标记</th><th>含义</th><th>操作建议</th></tr></thead>
+    <tbody>
+      <tr><td class="ok">✚ 新增</td><td>执行后目标账号会获得该应用/角色</td><td>确认是否需要</td></tr>
+      <tr><td class="bad">✖ 移除</td><td>执行后会失去该应用/角色</td><td><strong>最需要核对</strong>；目标是自己时尤其注意是否会失去用户管理权限</td></tr>
+      <tr><td class="warn-text">⚠ 无法映射</td><td>目标环境找不到相同编码的应用/角色，会被跳过</td><td>人工到目标页面处理；不要假设两个环境编码完全一致</td></tr>
+      <tr><td class="ok">✔ 权限已完全一致</td><td>没有差异</td><td>执行按钮置灰，不会发任何写请求</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>跨环境编码不一致是常见现象：</strong>各环境独立数据库，角色编码可能大量对不上；实际使用中「无法映射」可能是主路径，请提前核对两个环境的编码/编码集合。
+  </div>
+
+  <h3>4.4 执行后的撤销</h3>
+  <p>执行成功后，按钮旁出现 <code>↩ 撤销上次同步(账号名)</code>，可把该账号的应用与角色恢复成执行前的值，并做回读校验。它是误覆盖自己的兜底。</p>
+  <table>
+    <thead><tr><th>规则</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>只保留最近一次</td><td>撤销成功即用掉；要重做请重新走同步</td></tr>
+      <tr><td>必须切回原环境</td><td>记录里的 ID 只属于当时环境；在其他环境按钮会置灰并提示原因</td></tr>
+      <tr><td>账号被改过会拒绝</td><td>若当前权限已不等于上次写入的结果，拒绝撤销，避免覆盖别人的合规修改；此时只能人工核对还原</td></tr>
+      <tr><td>同样受只读/确认约束</td><td>只读环境、刷新后的会话开关、大移除二次确认都同样适用</td></tr>
+      <tr><td>不动基础信息</td><td>只改应用与角色，姓名/部门/手机号/邮箱等不变</td></tr>
+    </tbody>
+  </table>
 
   <div class="warn">
-    <strong>本功能会修改账号权限，执行前务必核对差异预览。</strong>
-    插件严格照抄页面「编辑用户」的提交行为：<strong>只改应用与角色</strong>，
-    基础信息（姓名/部门/手机号/邮箱）与数据权限/字段权限一律不动。
+    <strong>目标账号是自己且会移除权限时</strong>，执行会提示可能把自己锁在权限管理页外，建议换管理员账号操作。目标账号疑似超级管理员（admin、持有全局角色、角色名含超级管理员）也会额外提醒。
   </div>
 
-  <h3>同步方式：自动判定，不用手选</h3>
-  <p>方式由两个账号所在的环境自动决定，面板上会显示当前用的是哪条路径：</p>
+  <h2 id="safety">5. 安全规则（必须知道）</h2>
+  <h3>5.1 环境只读白名单</h3>
+  <p><strong>可写环境</strong>：宿主首段包含 <code>dev</code> / <code>test</code> / <code>sit</code> / <code>uat</code>（形如 <code>mdmdev-auth</code>、<code>mdmtest-auth</code>、<code>test-zt</code>、<code>uat-zt</code> 都算），以及 <code>localhost</code> / <code>127.0.0.1</code>。<strong>其余一律只读</strong>：公司主域下不带环境标记的宿主按生产处理（<code>auth.joyintoy.cn</code>、<code>zt.joyintoy.cn</code>、<code>www.joyintoy.cn</code>），<code>stg-*</code> 预发和陌生域名也只读。</p>
   <table>
-    <tr><th>场景</th><th>方式</th><th>映射依据</th></tr>
-    <tr><td>两个账号在<strong>同一环境</strong></td><td>按 ID 直连</td><td>直接用应用/角色 ID，最可靠</td></tr>
-    <tr><td>两个账号在<strong>不同环境</strong></td><td>按编码映射</td><td>用 <code>appCode</code> 与 <code>appCode + roleCode</code> 到目标环境现场查 ID</td></tr>
+    <thead><tr><th>宿主示例</th><th>识别</th><th>可写</th></tr></thead>
+    <tbody>
+      <tr><td><code>mdmdev-auth.joyintoy.cn</code></td><td>开发</td><td class="ok">是</td></tr>
+      <tr><td><code>mdmtest-auth.joyintoy.cn</code></td><td>测试</td><td class="ok">是</td></tr>
+      <tr><td><code>sit-auth.joyintoy.cn</code></td><td>集成测试</td><td class="ok">是</td></tr>
+      <tr><td><code>uat-auth.joyintoy.cn</code></td><td>验收测试</td><td class="ok">是</td></tr>
+      <tr><td><code>stg-auth.joyintoy.cn</code></td><td>预发</td><td class="bad">否</td></tr>
+      <tr><td><code>auth.joyintoy.cn</code> / <code>zt.joyintoy.cn</code> / <code>www.joyintoy.cn</code></td><td>生产</td><td class="bad">否</td></tr>
+      <tr><td>其他任意域名</td><td>未知</td><td class="bad">否</td></tr>
+    </tbody>
   </table>
-  <p class="dim">为什么不用手选：同一环境下「按编码映射」只是把 ID 翻译成编码再翻回来，结果一样，反而多一个选错的机会。</p>
+  <p>只读时头部显示 <code>🔒 只读</code>，执行按钮禁用并显示原因；<strong>采集、选择、差异预览照常可用</strong>。确需写生产时点头部「开启写入」，需要两步确认：先确认后果，再手动输入当前完整域名；只对当前环境、当前页面会话有效，<strong>刷新即恢复只读</strong>。</p>
 
-  <div class="note">
-    <strong>怎么确认源数据是从哪个环境采集的：</strong>两个环境经常存在<strong>同名账号</strong>
-    （比如 dev 和 test 都有 <code>liwei</code>），只看账号名分不清是哪个环境。
-    所以每个输入框会按<strong>环境着色</strong>，并在旁边显示环境简称，鼠标悬停可看完整域名；
-    快照摘要里的环境名用的是同一个颜色。
-    <br><br>
-    配色规则（同一环境恒定同色）：<span style="color:#1890ff;font-weight:600">dev 蓝</span> /
-    <span style="color:#389e0d;font-weight:600">test 绿</span> /
-    <span style="color:#fa8c16;font-weight:600">uat 橙</span> /
-    <span style="color:#cf1322;font-weight:600">prod 红</span>，其他环境按域名哈希取色。
-    <br><br>
-    <strong>改过输入框后，徽标会变成灰色的 <code>⚠ 待采集</code>、框线也转灰</strong> ——
-    因为此时框里的字<strong>不再属于任何一次采集</strong>，再沿用快照的环境色就等于把手输的
-    账号谎报成"采自某环境"。同时摘要行会标出<strong>「输入框已改，此快照待重新采集」</strong>，
-    预览被作废、执行按钮置灰。点一次「采集」让它重新对上即可。
-  </div>
+  <h3>5.2 环境匹配校验</h3>
+  <p>快照中的用户/应用/角色/资源 ID 只在采集它的环境有意义。执行前会校验当前页面宿主是否等于采集目标的环境；不一致会禁止写入并提示原因。资源同步和用户权限同步都受此约束。<br>
+  常见触发：在 A 环境采集目标快照，切到 B 环境页面处理别的事后顺手点执行 —— 请切回 A 环境页面再执行。</p>
 
-  <div class="note">
-    <strong>「源:」/「目标:」那两行是已采集的快照，不是你输入框里的字。</strong>
-    输入框要<strong>点「采集」才会生效</strong>；快照是采集那一刻的定格，改账号权限后要重新采集才会更新。
-    跨环境时快照<strong>故意跨页面保留</strong>（否则你在 A 环境采的源数据一切页面就没了），
-    所以它显示的一直是<strong>它当初被采集的那个环境</strong>，不会跟着你切页面而变。
-    单个快照超过 24 小时未重采会提示"建议重新采集"。
-    <br><br>
-    <strong>但输入框会跟着最新的采集结果走：</strong>你在任意一个标签页采集完，
-    <strong>其他已打开的标签页里的输入框会自动回填成刚采到的那个账号</strong>
-    （即使那里面原来还留着你更早输入的另一个账号），日志里也会记一条"已按新采集的快照回填"。
-    这样"在 test 采集、切到 dev 却因为框里还是旧账号而被拦住"就不会再发生了。
-    你自己动手打字之后，输入框不会被抢；直到下一次采集才会再同步。
-  </div>
+  <h3>5.3 大批量移除二次确认</h3>
+  <p>单次移除超过 <strong>20 项</strong>权限时，执行前除了常规确认，还要手动输入目标账号名；防止误点造成大面积撤权。</p>
 
-  <h3>跨环境怎么操作</h3>
-  <ol>
-    <li>在<strong>源环境</strong>打开用户管理页 → 填源账号 → <code>采集源账号</code></li>
-    <li>切到<strong>目标环境</strong>的同一页面 → 填目标账号 → <code>采集目标账号</code></li>
-    <li>两个都采集完会自动算差异，核对「将移除」的条目</li>
-    <li>点 <code>⚡ 执行同步</code> 并确认</li>
-  </ol>
+  <h3>5.4 提交内容与回读</h3>
+  <ul>
+    <li>用户权限同步严格镜像 auth-web「编辑用户」的提交：只修改应用与角色，基础信息、数据权限、字段权限等保持不动。</li>
+    <li>用户权限同步执行后自动重新查询目标账号，校验应用/角色是否写成预期，并检查基础信息未变；校验失败日志标红。</li>
+    <li>所有操作使用当前页面登录的 <code>Admin-Token</code>，不保存凭据、不绕过接口权限；只读环境、接口权限不足时不会强行写入。</li>
+  </ul>
 
-  <div class="note">
-    <strong>为什么不能直接照抄 ID：</strong>各环境是独立数据库，同一个角色在 dev 和 test 里的 ID 完全不同。
-    插件按<strong>应用编码（appCode）</strong>与<strong>角色编码（appCode + roleCode）</strong>到目标环境现场查 ID。
-    目标环境找不到相同编码时，该条目会列进「无法映射」并<strong>跳过</strong> —— 插件不会按名称猜。
-    <br><br>
-    <strong>实测提醒：</strong>不同环境的编码<strong>并不保证一致</strong>（实测两个环境的角色编码只有约 7% 重合），
-    所以跨环境出现较多「无法映射」是正常现象。
-  </div>
-
-  <h3>同环境怎么操作</h3>
-  <p>在同一个页面上填两个不同的账号即可：「源账号」填要照抄的那个，「目标账号」填要被修改的那个，
-    各自点一次采集，然后核对差异。同一环境 ID 可直接比较，比跨环境更可靠。</p>
-
-  <h3>差异预览怎么看</h3>
+  <h2 id="panel">6. 面板界面与按钮速查</h2>
+  <h3>6.1 面板头部与整体</h3>
   <table>
-    <tr><th>标记</th><th>含义</th></tr>
-    <tr><td class="green">✚ 新增</td><td>执行后目标账号会获得该应用/角色</td></tr>
-    <tr><td style="color:#ff4d4f;font-weight:600">✖ 移除</td><td>执行后会失去该应用/角色 —— <strong>最需要核对的部分</strong></td></tr>
-    <tr><td class="yellow">⚠ 无法映射</td><td>目标环境无相同编码，将被跳过，需人工在页面上处理</td></tr>
-    <tr><td class="green">✔ 权限已完全一致</td><td>无需写入；执行按钮置灰，不会发出任何请求</td></tr>
+    <thead><tr><th>元素</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>版本号（标题旁）</td><td>取自 manifest；更新/重载后能确认是不是最新版</td></tr>
+      <tr><td>环境徽标 / 只读徽标</td><td>显示当前宿主环境；只读时显示 🔒；可写时可点「开启写入」</td></tr>
+      <tr><td>🎯 引导</td><td>打开 12 步 Tour 漫游（可跳过、可反复重看）</td></tr>
+      <tr><td>❓</td><td>打开本使用手册</td></tr>
+      <tr><td>✕</td><td>收起面板（不删除已采集数据）</td></tr>
+      <tr><td>📦 资源同步 / 👤 用户权限同步</td><td>两个顶层能力页签，切换时保留各自状态</td></tr>
+      <tr><td>蓝色圆形 🔗 按钮</td><td>展开/收起面板；可拖动位置，宽高可调整并记住</td></tr>
+    </tbody>
   </table>
 
-  <div class="warn">
-    <strong>执行时还会额外拦一道：</strong>若<strong>目标账号就是你自己</strong>且本次会移除权限，会提示你
-    「可能把自己锁在权限管理页面之外」；若目标账号<strong>疑似超级管理员</strong>（账号名为 admin、
-    持有不属于任何应用的全局角色，或角色名含"超级管理员"），也会再提醒一次。
-    这两种情况建议换一个管理员账号操作。
-  </div>
-
-  <div class="note">
-    <strong>执行后会自动回读校验</strong>：重新查询目标账号，确认应用与角色确实写成预期值，
-    并顺带确认基础信息未被改动。校验不通过会在日志里标红 —— 不要只看「提交成功」。
-  </div>
-
-  <h3>非开发/测试环境默认只读（可临时开启）</h3>
-  <p>可写环境白名单：宿主首段含 <code>dev</code> / <code>test</code> / <code>sit</code> / <code>uat</code>，
-     另外放行 <code>localhost</code> 与 <code>127.0.0.1</code>；
-     <strong>生产与未知域名一律只读、禁止写入</strong>。</p>
+  <h3>6.2 资源同步页</h3>
   <table>
-    <tr><th>宿主形态</th><th>识别为</th><th>可写</th></tr>
-    <tr><td><code>mdmdev-auth.joyintoy.cn</code></td><td>开发</td><td class="green">是</td></tr>
-    <tr><td><code>mdmtest-auth.joyintoy.cn</code></td><td>测试</td><td class="green">是</td></tr>
-    <tr><td><code>sit-auth.joyintoy.cn</code></td><td>集成测试</td><td class="green">是</td></tr>
-    <tr><td><code>uat-auth.joyintoy.cn</code></td><td>验收测试</td><td class="green">是</td></tr>
-    <tr><td><code>stg-auth.joyintoy.cn</code></td><td>预发</td><td style="color:#ff4d4f;font-weight:600">否</td></tr>
-    <tr><td><code>auth.joyintoy.cn</code></td><td>生产</td><td style="color:#ff4d4f;font-weight:600">否</td></tr>
-    <tr><td><code>zt.joyintoy.cn</code></td><td>生产</td><td style="color:#ff4d4f;font-weight:600">否</td></tr>
-    <tr><td>其他任意域名</td><td>未知</td><td style="color:#ff4d4f;font-weight:600">否</td></tr>
-  </table>
-  <p><strong>公司主域（<code>joyintoy.cn</code>）下不带环境标记的宿主，一律按「生产」处理</strong>，
-     所以文案会直接说"这是生产环境"，而不是含糊的"未知环境"；非公司域的陌生网站标为"未知"，同样只读。</p>
-  <p>被拦时头部会显示 <code>🔒 只读</code> 徽标，两个面板的执行按钮都会变成不可用，鼠标悬停可看具体原因。
-     <strong>只读只挡写操作，采集与差异预览不受影响</strong>，你仍然可以先把差异看清楚。</p>
-  <p>确需在生产上同步时，点头部的 <code>开启写入</code>，需要<strong>两步确认</strong>：
-     先确认后果（会如实说明改动立即生效、哪些能撤哪些不能），再<strong>手动输入当前环境的完整域名</strong>。
-     开启后仅对<strong>当前环境、当前页面会话</strong>生效 —— <strong>刷新页面即恢复只读</strong>，
-     不会一直留着一个"已经打开"的开关。</p>
-
-  <h3>执行前会校验环境是否匹配</h3>
-  <p>快照里的用户 ID、应用 ID、角色 ID、资源节点 ID 都<strong>只在采集它的那个环境里有意义</strong>。
-     所以执行时会比对「当前页面环境」与「目标快照所在环境」，<strong>不一致就禁止写入</strong>并明确提示，
-     避免把 A 环境的 ID 拿到 B 环境去改（那样可能改到完全不相干的账号或节点）。</p>
-  <p class="dim">常见触发场景：在 A 环境采集了目标账号，然后切到 B 环境页面处理别的事，
-     回来顺手点了执行。此时<strong>切回 A 环境页面</strong>（或在该页面重新采集）即可。
-     资源同步与用户权限同步都受这条约束。</p>
-
-  <h3>大批量移除会再要一次确认</h3>
-  <p>单次移除超过 <strong>20 项</strong>权限时（实测跨环境同步存在一次移除上百项的真实场景），
-     预览顶部会出现红色横幅，执行时除常规确认框外，还必须<strong>手动输入目标账号名</strong>才能提交。
-     这一步挡的是"没看清就点确定"，而不是"想改但改错了"。</p>
-
-  <h3>执行后可以一键撤销</h3>
-  <p>用户权限同步执行成功后，按钮旁会出现 <code>↩ 撤销上次同步(账号名)</code>，
-     点它就能把该账号的应用与角色<strong>恢复成执行前的那份值</strong>，并同样做回读校验。
-     这是「拿别人的权限覆盖自己」这条路径的兜底 —— 万一连自己的用户管理权限也被移除、
-     人已进不去权限页面，用它就能退回来。</p>
-  <table>
-    <tr><th>行为</th><th>说明</th></tr>
-    <tr><td>作用范围</td><td>只保留<strong>最近一次</strong>同步，撤销成功即用掉；要重做就重新走一次同步</td></tr>
-    <tr><td>环境要求</td><td>必须<strong>切回那次写入所在的环境</strong>；在别的环境按钮置灰，悬停可看原因</td></tr>
-    <tr><td>只读环境</td><td>同样受只读/写入开关约束 —— 刷新页面后要先重新开启写入</td></tr>
-    <tr><td>大批量移除</td><td>撤销若会移除超过 20 项，同样要求手动输入账号名</td></tr>
-    <tr><td>基础信息</td><td>只动应用与角色，姓名/部门/手机号/邮箱等不会被改</td></tr>
-  </table>
-  <div class="warn">
-    <strong>撤销会被主动拦下的情况：</strong>如果该账号在你同步之后<strong>又被别人改过</strong>，
-    当前权限已不等于你上次写进去的值，插件会<strong>拒绝撤销</strong>并提示去页面人工核对 ——
-    因为无条件回写会把别人的合规修改一起抹掉。这种情况下没有"点一下就恢复"的捷径，
-    只能对着日志里的执行前记录手工还原。
-  </div>
-  <p class="dim">资源同步没有撤销功能 —— 它按节点逐个 upsert，没有"执行前的整棵树快照"这个语义。
-     资源同步请依赖执行前的确认与同步队列核对。</p>
-
-  <!-- ====== 资源同步（快速开始） ====== -->
-  <h2>资源同步：快速开始</h2>
-
-  <div class="step">
-    <span class="step-num">1</span>
-    <span class="step-title">打开权限管理页面</span>
-    <p>在浏览器中打开任意环境的权限管理系统（<code>域名/MF_auth/</code>），进入某个应用的「资源管理」标签页。</p>
-    <p class="dim">插件面板会自动出现在右下角（蓝色圆形按钮），点击展开。</p>
-  </div>
-
-  <div class="step">
-    <span class="step-num">2</span>
-    <span class="step-title">采集源数据</span>
-    <p>在<strong>源环境</strong>页面中，点击面板的 <code>采集源数据</code>。插件会拉取当前应用完整资源树并缓存到本地。</p>
-  </div>
-
-  <div class="step">
-    <span class="step-num">3</span>
-    <span class="step-title">采集目标数据</span>
-    <p>切换到<strong>目标环境</strong>的相同应用页面，点击 <code>采集目标数据</code>。</p>
-    <p class="dim">两个环境的 appId 可能不同，插件自动从页面请求中提取。若自动检测失败，可手动填入 appId。</p>
-  </div>
-
-  <div class="step">
-    <span class="step-num">4</span>
-    <span class="step-title">选择同步模式并操作</span>
-    <p>插件提供两种模式，通过队列区顶部的 <span class="kbd">批量</span> / <span class="kbd">单点</span> 按钮切换。</p>
-  </div>
-
-  <div class="step">
-    <span class="step-num">5</span>
-    <span class="step-title">执行同步</span>
-    <p>模式切换后，将任务加入对应队列，点击 <code>执行队列</code> 统一执行。</p>
-  </div>
-
-  <!-- ====== 两种模式 ====== -->
-  <h2>两种模式详解</h2>
-
-  <h3>🔵 批量同步模式（默认）</h3>
-  <p><strong>适用场景</strong>：把一整块功能从源环境「搬运」到目标环境。例如源环境有整套「供应商管理」模块（目录 + 菜单 + 按钮 + 字段），目标环境完全没有，需要整体迁移。</p>
-  <p><strong>操作</strong>：勾选源节点（自动连带所有子孙）→ 目标树选择目标父节点 → <code>加入批量队列</code> → <code>执行队列</code>。</p>
-  <p><strong>行为</strong>：</p>
-  <ul>
-    <li>整棵子树一起同步（父节点 + 所有勾选子孙）</li>
-    <li>按 BFS 顺序（先父后子）确保层级正确</li>
-    <li>匹配到已有节点则更新，未匹配则新增</li>
-  </ul>
-
-  <h3>🟡 单点更新模式</h3>
-  <p><strong>适用场景</strong>：源和目标都已有同名节点，只想把源环境某个节点的配置「覆盖」到目标环境的对应节点。例如源和目标的「新增」按钮都存在，但权限字符、路径等字段不同，只想更新这一个按钮，<strong>不动它的子节点</strong>。</p>
-  <p><strong>操作</strong>：</p>
-  <ul>
-    <li>在源数据树中<strong>只勾选一个</strong>要更新的节点（父节点不要连带勾选子节点）</li>
-    <li>在目标数据树中<strong>点击选中</strong>对应的目标节点（类型必须一致）</li>
-    <li>点击 <code>更新到选中节点</code> 加入队列</li>
-    <li>点击 <code>执行队列</code></li>
-  </ul>
-  <p><strong>行为</strong>：</p>
-  <ul>
-    <li>仅更新源节点自身的字段到目标节点（走 <code>edit*Node</code>）</li>
-    <li><strong>子节点不更新</strong>，如需同步子节点请手动逐个操作</li>
-    <li>源与目标节点<strong>类型必须一致</strong>（按钮→按钮，菜单→菜单）</li>
-    <li>字段/数据节点（type 4/5）的<strong>明细列表会一起覆盖</strong>，因为明细列表是字段/数据节点的核心配置</li>
-  </ul>
-
-  <div class="warn">
-    <strong>两种模式的区别</strong>：批量模式是「搬运整棵子树」，单点模式是「点对点覆盖单个节点」。单点模式不会自动更新子节点，需要更新子节点时请逐个操作。
-  </div>
-
-  <!-- ====== 同步策略 ====== -->
-  <h2>同步策略（upsert）</h2>
-  <p>插件不是盲目新增，而是先搜索目标树匹配已有节点，再决定新增还是更新：</p>
-
-  <table>
-    <tr><th>节点类型</th><th>匹配键</th><th>说明</th></tr>
-    <tr><td>目录 (type=1)</td><td><code>parentId + name</code></td><td>同一父节点下名称唯一即匹配</td></tr>
-    <tr><td>菜单 (type=2)</td><td><code>parentId + path</code></td><td>路由地址是菜单的唯一标识</td></tr>
-    <tr><td>按钮 (type=3)</td><td><code>parentId + perms</code></td><td>权限字符不应重复</td></tr>
-    <tr><td>字段 (type=4)</td><td><code>parentId + code</code></td><td>字段编码唯一</td></tr>
-    <tr><td>数据 (type=5)</td><td><code>parentId + code</code></td><td>数据编码唯一</td></tr>
+    <thead><tr><th>位置</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>采集源数据 / 采集目标数据</td><td>采集当前环境、当前应用的完整资源树到左侧/右侧</td></tr>
+      <tr><td>appId 输入框</td><td>默认自动检测，检测不到时手工填写；旁边显示当前环境</td></tr>
+      <tr><td>源数据树</td><td>搜索、展开/折叠、全选/取消；点击复选框选择要同步的节点（父子联动）</td></tr>
+      <tr><td>目标数据树</td><td>搜索、展开/折叠；点击节点选中目标父节点，底部显示路径；只有目录/菜单可选</td></tr>
+      <tr><td>批量 / 单点</td><td>切换同步模式；切换后队列区按钮跟着变</td></tr>
+      <tr><td>加入批量队列 / 更新到选中节点</td><td>把当前选择加入任务队列</td></tr>
+      <tr><td>执行队列 / 清空队列</td><td>执行或清空当前模式队列</td></tr>
+      <tr><td>日志</td><td>默认折叠，点标题展开；记录新增/更新/跳过/失败，失败红色</td></tr>
+    </tbody>
   </table>
 
-  <ul>
-    <li><strong>匹配到</strong> → 对比字段：有差异则调用 <code>edit*Node</code> 更新，一致则<strong>跳过</strong>不发送请求</li>
-    <li><strong>未匹配到</strong> → 调用 <code>add*Node</code> 新增</li>
-    <li><strong>更新时目标已删除</strong> → 自动降级为新增</li>
-    <li><strong>同步顺序</strong>：BFS（先父后子），确保子树 parentId 正确指向已创建的新节点</li>
-  </ul>
-
-  <div class="warn">
-    <strong>注意</strong>：如果源环境和目标环境的权限字符（perms）不一致（如带环境前缀差异），插件会将其判为新增而非更新。这种情况建议在目标页面上手动修改权限字符，而非通过插件同步。
-  </div>
-
-  <!-- ====== 界面详解 ====== -->
-  <h2>界面详解</h2>
-
-  <h3>面板操作</h3>
-  <ul>
-    <li><strong>拖拽移动</strong>：按住蓝色圆形按钮拖动面板位置</li>
-    <li><strong>宽度缩放</strong>：拖动面板左边缘的蓝色手柄调整面板宽度（最小 500px）</li>
-    <li><strong>面板高度</strong>：自动为窗口高度的 80%，窗口缩放时跟随</li>
-  </ul>
-
-  <h3>源数据树操作</h3>
-  <ul>
-    <li><strong>勾选节点</strong>：父节点勾选 → 自动连带所有子孙；取消父节点 → 取消所有子孙</li>
-    <li><strong>半选状态</strong>：部分子孙已勾选时，父节点显示蓝色半选框</li>
-    <li><strong>全选/取消</strong>：点击树头部 <span class="kbd">☑</span> 按钮</li>
-    <li><strong>展开/折叠</strong>：点击节点前的 ▶/▼ 箭头；点击树头部 <span class="kbd">▼</span>/<span class="kbd">▲</span> 批量操作</li>
-    <li><strong>搜索节点</strong>：输入关键字自动展开匹配路径，匹配节点高亮</li>
-    <li><strong>悬浮提示</strong>：鼠标悬停在节点上显示完整信息（perms/path/code/type/id）</li>
-    <li><strong>颜色标记</strong>：选中目标父节点后，勾选节点实时显示同步状态颜色</li>
-  </ul>
-
-  <h3>目标数据树操作</h3>
-  <ul>
-    <li><strong>选中目标父节点</strong>：点击节点高亮，底部显示选中路径</li>
-    <li><strong>只允许选中目录/菜单</strong>：按钮、字段节点不可作为父节点</li>
-    <li><strong>展开/折叠</strong>：点击 ▶/▼ 箭头（不会触发选中）</li>
-  </ul>
-
-  <h3>同步队列</h3>
-  <ul>
-    <li><strong>查看详情</strong>：点击 ▶ 展开，显示所有子节点及各自的同步状态标签</li>
-    <li><strong>移除任务</strong>：点击 ✕ 删除单条</li>
-    <li><strong>清空队列</strong>：点击「清空队列」删除全部</li>
-  </ul>
-
-  <h3>日志面板</h3>
-  <ul>
-    <li><strong>默认折叠</strong>：点击「▼ 展开」查看详细日志</li>
-    <li><strong>日志内容</strong>：每条任务的汇总结果（新增数/更新数/明细数/失败数）</li>
-    <li><strong>失败行</strong>：红色显示，包含具体错误信息</li>
-  </ul>
-
-  <!-- ====== 节点类型 ====== -->
-  <h2>节点类型说明</h2>
+  <h3>6.3 用户权限同步页</h3>
   <table>
-    <tr><th>图标</th><th>类型</th><th>type</th><th>有子树</th><th>有明细</th><th>关键字段</th></tr>
-    <tr><td>📁</td><td>目录</td><td>1</td><td>✅</td><td>❌</td><td>path, component, iconCode, visible, isFrame</td></tr>
-    <tr><td>📋</td><td>菜单</td><td>2</td><td>✅</td><td>❌</td><td>path, component, perms, query, isCache, isFrame</td></tr>
-    <tr><td>🔘</td><td>按钮</td><td>3</td><td>❌</td><td>❌</td><td>perms</td></tr>
-    <tr><td>📝</td><td>字段</td><td>4</td><td>❌</td><td>✅</td><td>code, displayType, pageKey + resourceDetailList</td></tr>
-    <tr><td>💾</td><td>数据</td><td>5</td><td>❌</td><td>✅</td><td>code, pageKey + resourceDetailList</td></tr>
+    <thead><tr><th>元素</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>方式提示</td><td>自动显示同环境按 ID / 跨环境按编码，不需要手选</td></tr>
+      <tr><td>源账号 + 采集源账号</td><td>采集源账号及其应用/角色/接口枚举快照；环境徽标显示来源</td></tr>
+      <tr><td>目标账号 + 采集目标账号</td><td>采集目标账号当前详情；修改输入框后需重新采集</td></tr>
+      <tr><td>源/目标摘要行</td><td>显示已采集快照的账号、环境、应用/角色数量、采集时间；输入框改动会标「待重新采集」</td></tr>
+      <tr><td>差异预览区</td><td>新增/移除/一致/无法映射；核对重点是红色移除项</td></tr>
+      <tr><td>刷新差异预览</td><td>重新计算差异；账号或页面数据变化后可点</td></tr>
+      <tr><td>执行同步</td><td>执行前二次确认；环境不匹配/只读/无差异时会禁用</td></tr>
+      <tr><td>撤销上次同步</td><td>有最近一次成功记录时显示；同环境才能用</td></tr>
+      <tr><td>清空</td><td>清空本地两个账号快照和预览，不改线上账号</td></tr>
+    </tbody>
   </table>
 
-  <!-- ====== 常见问题 ====== -->
-  <h2>常见问题</h2>
+  <h2 id="types">7. 节点类型说明（资源同步用）</h2>
+  <table>
+    <thead><tr><th>图标</th><th>类型</th><th>type</th><th>子节点</th><th>明细</th><th>关键字段</th></tr></thead>
+    <tbody>
+      <tr><td>📁</td><td>目录</td><td>1</td><td>✅</td><td>❌</td><td>path, component, iconCode, visible, isFrame</td></tr>
+      <tr><td>📋</td><td>菜单</td><td>2</td><td>✅</td><td>❌</td><td>path, component, perms, query, isCache, isFrame</td></tr>
+      <tr><td>🔘</td><td>按钮</td><td>3</td><td>❌</td><td>❌</td><td>perms</td></tr>
+      <tr><td>📝</td><td>字段</td><td>4</td><td>❌</td><td>✅</td><td>code, displayType, pageKey + resourceDetailList</td></tr>
+      <tr><td>💾</td><td>数据</td><td>5</td><td>❌</td><td>✅</td><td>code, pageKey + resourceDetailList</td></tr>
+    </tbody>
+  </table>
 
-  <div class="note">
-    <strong>Q: 点击采集后提示「获取资源树失败」？</strong><br>
-    A: 检查是否已打开应用的「资源」标签页（页面需先加载过资源树才能提取 appId 和 API 地址）。若仍失败，在工具栏手动输入 appId 后重试。
+  <h2 id="faq">8. 常见问题</h2>
+  <h3>面板不出现 / 消失了</h3>
+  <p>确认当前地址包含 <code>/MF_auth/</code>；在 <code>chrome://extensions</code> 确认扩展已启用，刚更新过要点「重新加载」并刷新页面。插件只在 auth 页面注入。</p>
+
+  <h3>点击采集提示「获取资源树失败」或 appId 检测不到</h3>
+  <p>确认页面已经打开应用「资源管理」并加载过资源树；如仍失败，在资源工具栏手动输入 <code>appId</code> 后重试。跨环境操作要在对应环境页面分别采集。</p>
+
+  <h3>点击采集/同步按钮是灰色的</h3>
+  <p>检查是否已选择应用/账号、是否完成采集、是否还处于上一操作中。只读环境或环境不匹配时执行按钮会灰掉，鼠标悬停看原因；先切回目标环境或确认只读徽标。</p>
+
+  <h3>资源同步后子节点挂错位置</h3>
+  <p>先在目标环境采集目标数据，并在目标树中选中正确的目标父节点（目录/菜单）；目标树为空或未选中时可能落到根位置。</p>
+
+  <h3>字段权限的明细没同步过来</h3>
+  <p>字段/数据节点的明细依赖新建节点的 ID；如果节点创建成功但明细为空，展开日志查看是否有「明细同步失败」警告；重新采集目标数据后再试，或到目标页面手工补。</p>
+
+  <h3>权限码变了，为什么被当成新增而不是更新？</h3>
+  <p>按钮/菜单按权限码（<code>perms</code>）匹配；源和目标权限字符不同就会被识别成新节点。建议在目标页面手工修改权限码，观察队列颜色：绿色通常表示新增而非更新。</p>
+
+  <h3>跨环境为什么很多「无法映射」？</h3>
+  <p>各环境独立库，应用/角色编码不一定一致；插件按编码映射，找不到就跳过并提示，不会按名称猜。请人工到目标环境核对/补建。跨环境同步前建议先确认两个环境的目标编码确实存在。</p>
+
+  <h3>提示「环境不匹配，禁止写入」</h3>
+  <p>当前页面宿主和快照采集环境不一致。切回采集目标数据/目标账号的那个环境页面再执行；或者在该环境重新采集。</p>
+
+  <h3>目标账号输入框改了，为什么不能执行？</h3>
+  <p>输入框里的账号已经和已采集快照不一致，预览会作废、执行置灰。点一次对应「采集」让快照重新对上；不要直接按旧预览执行。</p>
+
+  <h3>用户权限同步执行后能撤销吗？</h3>
+  <p>只保留最近一次成功同步的撤销记录，且必须回到原环境；如果账号在此期间被别人改过，撤销会被拒绝，只能人工核对还原。资源同步没有撤销。</p>
+
+  <h3>Token 要手动填吗？</h3>
+  <p>不需要。插件从当前页面 <code>Admin-Token</code> 读取登录态并随请求发送，与页面自身接口调用一致。</p>
+
+  <h3>会不会改坏用户的基础信息/数据权限？</h3>
+  <p>用户权限同步只镜像页面「编辑用户」的应用/角色字段，不动姓名、部门、手机号、邮箱、数据权限、公共字段可见性；执行后自动回读校验基础信息未变。其他操作请遵守权限系统的审批和最小权限要求。</p>
+
+  <h2 id="checklist">9. 操作前检查清单</h2>
+  <div class="card">
+    <h3>资源同步前</h3>
+    <ul class="checklist">
+      <li>□ 我已经确认当前环境（头部宿主 + 只读徽标）</li>
+      <li>□ 源环境、目标环境都采集了当前应用资源树</li>
+      <li>□ 左侧勾选的源节点是对的（批量=整棵子树；单点=只勾一个）</li>
+      <li>□ 右侧已选目标父节点/目标节点（批量选目录或菜单；单点类型一致）</li>
+      <li>□ 队列和日志已核对，知道资源同步没有撤销</li>
+      <li>□ 目标环境允许写入（非只读；生产需两步开启写入且知道后果）</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>用户权限同步前</h3>
+    <ul class="checklist">
+      <li>□ 源账号/目标账号输入后都点过「采集」，环境徽标正确</li>
+      <li>□ 已看差异预览，重点确认红色「将移除」项</li>
+      <li>□ 跨环境时已知哪些应用/角色「无法映射」需要人工处理</li>
+      <li>□ 目标不是自己，或已确认不会移除自己的用户管理权限</li>
+      <li>□ 当前环境允许写入；必要时知道如何撤销（仅最近一次）</li>
+    </ul>
   </div>
 
-  <div class="note">
-    <strong>Q: 子节点挂错位置了？</strong><br>
-    A: 确保在目标数据中<strong>先采集了目标环境的数据</strong>。插件需要目标树来判断已有节点的 id，否则子节点 parentId 会 fallback 到根位置。
-  </div>
+  <footer>
+    Auth Resource Sync <span id="help-version-footer">-</span> · Chrome Extension · 权限资源与用户权限跨环境同步工具<br>
+    记不住时点面板「🎯 引导」看漫游，或打开本手册随时查。
+  </footer>
 
-  <div class="note">
-    <strong>Q: 字段权限的明细没有同步过来？</strong><br>
-    A: 明细同步需要先拿到新建节点的 id（API 可能不返回）。如果节点创建成功但明细为空，展开日志确认是否有「明细同步失败」警告，然后重新采集目标数据后重试。
-  </div>
-
-  <div class="note">
-    <strong>Q: 权限码变了，想更新而非新增？</strong><br>
-    A: 插件按权限码匹配，权限码变了就会识别为新节点。这种情况建议直接在目标页面手动编辑权限码字段，或在队列中观察颜色——如果标记为绿色（新增），说明不会更新已有节点。
-  </div>
-
-  <div class="note">
-    <strong>Q: 面板消失了？</strong><br>
-    A: 插件只在 <code>/MF_auth/</code> 路径的页面激活。从非权限页面进入或刷新后需重新打开。面板位置和宽度会自动保存到浏览器 localStorage。
-  </div>
-
-  <div class="note">
-    <strong>Q: Token 需要手动填写吗？</strong><br>
-    A: 不需要。插件注入到页面上下文中，自动携带当前页面的 <code>Admin-Token</code>（从 localStorage 读取），与页面自身的请求完全一致，没有 CORS 问题。
-  </div>
-
-  <div class="note">
-    <strong>Q: 同步会生成重复数据吗？</strong><br>
-    A: 不会。插件采用 upsert 策略：先在目标树中搜索匹配节点，找到则更新，找不到才新增。字段完全一致的节点会直接跳过（不发送请求）。
-  </div>
-
-  <hr>
-  <p class="dim" style="text-align:center;font-size:12px">Auth Resource Sync <span id="help-version">-</span> · Chrome Extension · 权限资源与用户权限跨环境同步工具</p>
-  <!-- MV3 默认 CSP 是 script-src 'self'，内联脚本会被拦，所以版本号由独立文件填 -->
   <script src="help.js"></script>
 </body>
 </html>

@@ -10,8 +10,11 @@
 (function () {
   'use strict';
   try {
-    var el = document.getElementById('help-version');
-    if (el) el.textContent = 'v' + chrome.runtime.getManifest().version;
+    var version = 'v' + chrome.runtime.getManifest().version;
+    ['help-version', 'help-version-footer'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = version;
+    });
   } catch (e) {
     /* 用文件方式直接打开 help.html 时没有扩展 API，忽略即可 */
   }

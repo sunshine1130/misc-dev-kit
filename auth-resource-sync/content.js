@@ -2234,7 +2234,7 @@
           // 拖拽手柄（左侧）
           '<div id="as-resize-handle" class="as-resize-handle"></div>' +
           // header
-          '<div class="as-header">' +
+          '<div class="as-header" id="as-panel-header">' +
             // 带上版本号：同事重载后能一眼确认自己是不是最新版，不用去 chrome://extensions 看
             '<span>\uD83D\uDD17 Auth Resource Sync' +
               '<span id="as-version" class="as-version" title="扩展版本（取自 manifest.json）">' +
@@ -2244,6 +2244,7 @@
               '<span id="as-write-lock" class="as-lock-badge" style="display:none">\uD83D\uDD12 只读</span>' +
               '<button id="as-write-toggle" class="as-btn as-btn-xs" style="display:none" ' +
                 'title="临时允许在本环境写入（仅本次页面会话，刷新即恢复只读）">开启写入</button>' +
+              '<button id="as-tour-btn" class="as-btn as-btn-xs" title="使用引导（Tour）：按步骤了解两个页签怎么用">🎯 引导</button>' +
               '<button id="as-help-btn" class="as-btn as-btn-xs" title="帮助">\u2753</button>' +
               '<span id="as-close" class="as-close">\u2715</span>' +
             '</div>' +
@@ -2256,7 +2257,7 @@
           // 内容区：资源同步
           '<div class="as-content as-pane" id="as-pane-res">' +
             // ── 工具栏 ──
-            '<div class="as-toolbar">' +
+            '<div class="as-toolbar" id="as-res-toolbar">' +
               '<div class="as-toolbar-row">' +
                 '<span class="as-label">采集:</span>' +
                 '<button id="as-capture-dev" class="as-btn as-btn-sm">\uD83D\uDCE5 采集源数据</button>' +
@@ -2301,7 +2302,7 @@
               '</div>' +
               // 右：任务队列
               '<div class="as-queue-col">' +
-                '<div class="as-tree-header" style="display:flex;align-items:center;justify-content:space-between">' +
+                '<div class="as-tree-header" id="as-queue-header" style="display:flex;align-items:center;justify-content:space-between">' +
                   '<span>\uD83D\uDCCB \u540C\u6B65\u961F\u5217 (<span id="as-queue-count">0</span>)</span>' +
                   '<div style="display:flex;gap:2px">' +
                     '<button id="as-mode-batch" class="as-btn as-btn-xs as-mode-btn" title="\u6279\u91CF\u540C\u6B65\uFF1A\u5C06\u6574\u9762\u529F\u80FD\u4ECE\u6E90\u73AF\u5883\u642C\u8FD0\u5230\u76EE\u6807\u73AF\u5883\uFF08\u5305\u542B\u5B50\u6811\uFF09\uFF0C\u9002\u7528\u4E8E\u65B0\u6A21\u5757\u6574\u4F53\u8FC1\u79FB\u3002">\u6279\u91CF</button>' +
@@ -2309,7 +2310,7 @@
                   '</div>' +
                 '</div>' +
                 '<div id="as-queue-list" class="as-queue-body"></div>' +
-                '<div class="as-queue-actions">' +
+                '<div class="as-queue-actions" id="as-queue-actions">' +
                   '<button id="as-add-queue" class="as-btn as-btn-primary as-btn-sm" style="width:100%">\u2795 \u52A0\u5165\u6279\u91CF\u961F\u5217</button>' +
                   '<button id="as-update-single" class="as-btn as-btn-warning as-btn-sm" style="width:100%;display:none">\uD83C\uDFAF \u66F4\u65B0\u5230\u9009\u4E2D\u8282\u70B9</button>' +
                   '<button id="as-exec-sync" class="as-btn as-btn-success as-btn-sm" style="width:100%">\uD83D\uDCE4 \u6267\u884C\u961F\u5217</button>' +
@@ -2324,7 +2325,7 @@
           // 跨环境时切到目标环境的页面再采集目标账号 —— 这样两个环境的
           // token 与 API 基址都由各自页面提供，插件不需要跨域凭据。
           '<div class="as-content as-pane" id="as-pane-user" style="display:none">' +
-            '<div class="as-toolbar">' +
+            '<div class="as-toolbar" id="as-user-toolbar">' +
               '<div class="as-toolbar-row">' +
                 '<span class="as-label">方式:</span>' +
                 // 不再让用户手选：同一环境下两条映射路径等价，选错只会带来困惑。
@@ -2333,7 +2334,7 @@
                 '<span style="margin-left:8px;font-size:10px;color:#888">当前: <b id="as-user-env">-</b></span>' +
               '</div>' +
             '</div>' +
-            '<div class="as-user-body">' +
+            '<div class="as-user-body" id="as-user-body">' +
               '<div class="as-user-row">' +
                 '<span class="as-label" id="as-src-label">源账号:</span>' +
                 '<input id="as-src-account" class="as-user-input" placeholder="输入账号，如 testAPSAuth" />' +
@@ -2350,7 +2351,7 @@
               '</div>' +
               '<div class="as-user-snap" id="as-user-snap">\u2460 先采集源账号，\u2461 再采集目标账号</div>' +
               '<div class="as-user-preview" id="as-user-preview"></div>' +
-              '<div class="as-user-actions">' +
+              '<div class="as-user-actions" id="as-user-actions">' +
                 '<button id="as-user-refresh" class="as-btn as-btn-primary as-btn-sm">\uD83D\uDD04 刷新差异预览</button>' +
                 '<button id="as-user-exec" class="as-btn as-btn-success as-btn-sm" disabled>\u26A1 执行同步</button>' +
                 // 撤销入口默认隐藏：没有可撤销记录时露出一个点不动的按钮，
@@ -2396,6 +2397,13 @@
       bindClick('as-mode-single', function () { switchMode('single'); });
       bindClick('as-help-btn', function () {
         window.open(chrome.runtime.getURL('help.html'), '_blank');
+      });
+      bindClick('as-tour-btn', function () {
+        if (window.AuthResourceTour && typeof window.AuthResourceTour.start === 'function') {
+          window.AuthResourceTour.start();
+        } else {
+          console.warn('[Auth Sync] tour.js 未加载，无法启动引导');
+        }
       });
       // ── 顶层能力切换 ──
       bindClick('as-tab-res', function () { switchTopTab('res'); });

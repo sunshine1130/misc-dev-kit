@@ -1,147 +1,247 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dict Sync 使用说明</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font: 14px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    color: #333; background: #f8f9fb;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
-  .card {
-    background: #fff; border-radius: 10px; padding: 28px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 16px;
-  }
-  h1 {
-    font-size: 22px; color: #5b4fcf; margin-bottom: 4px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  h2 { font-size: 15px; color: #5b4fcf; margin: 16px 0 8px; }
-  p { margin-bottom: 8px; color: #555; }
-  .step { display: flex; gap: 10px; margin-bottom: 10px; }
-  .step-num {
-    width: 26px; height: 26px; border-radius: 50%;
-    background: #7c6ff7; color: #fff; display: flex;
-    align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
-  }
-  .step-text { flex: 1; }
-  .tag {
-    display: inline-block; padding: 1px 8px; border-radius: 4px;
-    font-size: 12px; font-weight: 600; margin-right: 4px;
-  }
-  .tag-purple { background: #f4f2ff; color: #7c6ff7; }
-  .tag-green { background: #ecfdf3; color: #17a34a; }
-  .tag-red { background: #fef3f2; color: #e5484d; }
-  .tag-blue { background: #f0f4ff; color: #5b6abf; }
-  ul { padding-left: 18px; margin-bottom: 8px; }
-  li { color: #666; margin-bottom: 3px; }
-  .note { font-size: 12px; color: #999; padding: 8px 12px; background: #fafafa; border-radius: 6px; margin-top: 8px; }
-  code { background: #f4f2ff; padding: 1px 5px; border-radius: 3px; font-size: 12px; color: #5b4fcf; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dict Sync 使用手册</title>
+  <style>
+    :root { --purple: #5b4fcf; --light-purple: #7c6ff7; --green: #17a34a; --red: #e5484d; --muted: #6b7785; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 920px;
+      padding: 28px 24px 56px;
+      color: #1f2329;
+      background: #fff;
+      font: 14px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    h1 { margin: 0 0 6px; color: var(--purple); font-size: 26px; }
+    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    h2 { margin: 32px 0 12px; padding-bottom: 7px; border-bottom: 2px solid var(--purple); font-size: 19px; }
+    h3 { margin: 20px 0 8px; font-size: 15px; color: #303a45; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    code { padding: 1px 5px; border-radius: 3px; background: #f4f2ff; color: #5b4fcf; font: 12px/1.5 Consolas, Monaco, monospace; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; margin: 0 0 8px; border: 1px solid #e5e7eb; border-radius: 8px; background: #faf9ff; }
+    .toc a { color: var(--purple); text-decoration: none; font-size: 13px; }
+    .toc a:hover { text-decoration: underline; }
+    .lead { padding: 12px 14px; margin: 10px 0; border-left: 4px solid var(--light-purple); border-radius: 0 7px 7px 0; background: #f7f5ff; }
+    .step { padding: 12px 16px; margin: 10px 0; border-left: 4px solid var(--light-purple); border-radius: 0 7px 7px 0; background: #faf9ff; }
+    .step-num { display: inline-block; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--light-purple); color: #fff; text-align: center; line-height: 24px; font-size: 13px; font-weight: 700; }
+    .step-title { color: var(--purple); font-weight: 700; }
+    .note { margin: 12px 0; padding: 10px 14px; border: 1px solid #ffe58f; border-radius: 7px; background: #fffbe6; font-size: 13px; }
+    .note::before { content: '💡 '; }
+    .warn { margin: 12px 0; padding: 10px 14px; border: 1px solid #ffccc7; border-radius: 7px; background: #fff2f0; font-size: 13px; }
+    .warn::before { content: '⚠️ '; }
+    .ok { color: var(--green); font-weight: 600; }
+    .bad { color: var(--red); font-weight: 600; }
+    .dim { color: #8c98a4; }
+    table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #fafafa; font-weight: 700; color: #434343; }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .tag-purple { background: #f4f2ff; color: #5b4fcf; }
+    .tag-green { background: #ecfdf3; color: var(--green); }
+    .tag-red { background: #fef3f2; color: var(--red); }
+    .tag-blue { background: #f0f4ff; color: #5b6abf; }
+    .flow { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: #f7f9fc; color: #434343; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; white-space: pre-wrap; }
+    .card { padding: 12px 14px; margin: 12px 0; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    .card h3 { margin-top: 0; }
+    .kbd { display: inline-block; padding: 1px 6px; border: 1px solid #d9d9d9; border-bottom-width: 2px; border-radius: 3px; background: #fff; font-size: 11px; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #e5e7eb; color: #8c98a4; text-align: center; font-size: 12px; }
+    @media (max-width: 700px) { body { padding: 18px 14px 40px; } }
+  </style>
 </head>
 <body>
-<div class="wrap">
+  <h1>📋 Dict Sync 使用手册</h1>
+  <p class="subtitle">把源环境的字典配置（字典类型 + 字典值）同步到目标环境 · 版本 <span id="help-version">-</span></p>
 
-<div class="card">
-  <h1>📋 Dict Sync</h1>
-  <p style="color:#888">将 dev 环境的字典配置（类型 + 值）一键同步到 test 环境</p>
-</div>
-
-<div class="card">
-  <h2>🚀 快速开始（3 步）</h2>
-
-  <div class="step">
-    <div class="step-num">1</div>
-    <div class="step-text">
-      <b>在 dev 环境采集数据</b>
-      <p>打开 dev 的字典管理页面 → 搜索你要同步的字典 → 点击右下角 📋 → 展开面板 → 点 <span class="tag tag-purple">📥 一键采集</span></p>
-      <p>插件会自动拉取当前搜索结果中所有字典类型及其字典值</p>
-      <p class="note">💡 可以多次搜索、多次采集，数据会自动合并去重。已有数据重新采集会更新字段（如备注变更）</p>
-    </div>
+  <div class="toc">
+    <a href="#overview">1. 一分钟看懂</a>
+    <a href="#start">2. 快速开始</a>
+    <a href="#select">3. 勾选规则（含部分同步）</a>
+    <a href="#strategy">4. 同步策略</a>
+    <a href="#panel">5. 面板按钮速查</a>
+    <a href="#safety">6. 环境只读保护</a>
+    <a href="#faq">7. 常见问题</a>
+    <a href="#checklist">8. 操作前检查清单</a>
   </div>
 
-  <div class="step">
-    <div class="step-num">2</div>
-    <div class="step-text">
-      <b>在 dev 页面勾选要同步的项</b>
-      <p>面板中会列出所有采集到的字典类型和值，以树形展示。勾选/取消勾选来控制哪些需要同步</p>
-      <ul>
-        <li>点分组 checkbox → 全选/全不选该组</li>
-        <li>点单条 checkbox → 单独控制</li>
-        <li>点 <span class="tag tag-blue">全选</span> → 一键全选/全不选</li>
-        <li>只想同步某几条值：先取消分组，再勾选需要的值即可；字典类型与字典值各自独立，只勾值不会改动目标环境的字典类型本身</li>
-        <li>未勾选的类型/值不会产生任何写请求，目标环境里对应的已有数据（如别的值的说明）会原样保留</li>
-      </ul>
-    </div>
+  <div class="lead">
+    Dict Sync 把源环境（通常是 dev / 测试环境）中<strong>字典类型</strong>和<strong>字典值</strong>同步到目标环境。<br>
+    核心规则只有一句：<strong>采集在源环境，勾选要同步的项，切到目标环境点「同步选中」</strong>；只有勾选的项才会写目标环境。
   </div>
 
-  <div class="step">
-    <div class="step-num">3</div>
-    <div class="step-text">
-      <b>在 test 环境同步</b>
-      <p>打开 test 的字典管理页面 → <b>先搜索一次</b>（让插件检测 API 地址）→ 点 📋 打开面板 → 点 <span class="tag tag-green">📤 同步选中</span></p>
-      <p>插件会：先查 test 是否已有该字典/值 → 有则更新 → 无则新建。字典值按同一字典下的 value 精确匹配，不按 label 匹配；例如「年岁：year」会更新为「岁：year」，不会新增重复的 year。</p>
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <h2>🔧 面板功能说明</h2>
-  <ul>
-    <li><span class="tag tag-purple">📥 一键采集</span> 抓取当前搜索结果 + 自动拉取值</li>
-    <li><span class="tag tag-green">📤 同步选中</span> 将勾选的字典和值同步到当前环境</li>
-    <li><span class="tag tag-red">🗑 删除选中</span> 从采集数据中移除勾选的项</li>
-    <li><span class="tag tag-red">🗑 清除</span> 清空全部采集数据</li>
-    <li>日志区点击 <b>▲ / ▼</b> 可折叠展开</li>
-    <li>📋 浮动按钮可以<b>拖拽移动</b>位置</li>
-    <li><b>面板左下角有拖拽手柄</b>（带斜纹的小方块）：往左拖变宽、往上拖变高，<b>拖过的大小会被记住</b>，下次打开还是这么大。字典多的时候把它拉大，列表会跟着变高；列表本身可以滚动</li>
-  </ul>
-</div>
-
-<div class="card">
-  <h2>🔒 生产环境默认只读</h2>
-  <p>同步是<b>往数据库写配置</b>，写错生产的代价远大于多问一句，所以插件按域名判断能不能写：</p>
-  <table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0">
-    <tr style="background:#fafafa">
-      <th style="text-align:left;padding:4px 6px">宿主</th>
-      <th style="text-align:left;padding:4px 6px">识别为</th>
-      <th style="text-align:left;padding:4px 6px">可写</th>
-    </tr>
-    <tr><td style="padding:4px 6px"><code>test-zt.joyintoy.cn</code></td><td style="padding:4px 6px">测试</td><td style="padding:4px 6px;color:#17a34a">是</td></tr>
-    <tr><td style="padding:4px 6px"><code>uat-zt.joyintoy.cn</code></td><td style="padding:4px 6px">验收测试</td><td style="padding:4px 6px;color:#17a34a">是</td></tr>
-    <tr><td style="padding:4px 6px"><code>mdmdev.joyintoy.cn</code></td><td style="padding:4px 6px">开发</td><td style="padding:4px 6px;color:#17a34a">是</td></tr>
-    <tr><td style="padding:4px 6px"><code>zt.joyintoy.cn</code></td><td style="padding:4px 6px;color:#e5484d;font-weight:600">生产</td><td style="padding:4px 6px;color:#e5484d;font-weight:600">否</td></tr>
-    <tr><td style="padding:4px 6px"><code>stg-auth.joyintoy.cn</code></td><td style="padding:4px 6px">预发</td><td style="padding:4px 6px;color:#e5484d;font-weight:600">否</td></tr>
-    <tr><td style="padding:4px 6px">其他任意域名</td><td style="padding:4px 6px">未知</td><td style="padding:4px 6px;color:#e5484d;font-weight:600">否</td></tr>
+  <h2 id="overview">1. 一分钟看懂：它做什么、不做什么</h2>
+  <table>
+    <thead><tr><th>操作</th><th>作用</th><th>会不会改目标环境数据库</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag-purple">📥 一键采集</span></td><td>从当前页面搜索结果拉取字典类型及字典值，合并进本地采集列表</td><td class="bad">不会</td></tr>
+      <tr><td><span class="tag tag-green">📤 同步选中</span></td><td>把勾选的类型/值写入当前环境：先查后改，有则更新、无则新增</td><td class="ok">会（仅当前勾选项）</td></tr>
+      <tr><td>勾选/取消勾选</td><td>只控制本地采集列表里哪些项参与同步，不会立即发请求</td><td class="bad">不会</td></tr>
+      <tr><td><span class="tag tag-red">🗑 删除选中</span></td><td>从本地采集列表移除勾选的项</td><td class="bad">不会</td></tr>
+      <tr><td><span class="tag tag-red">🗑 清除</span></td><td>清空全部本地采集数据和同步日志</td><td class="bad">不会</td></tr>
+      <tr><td>面板「刷新/重开」</td><td>从浏览器本地存储重新加载采集数据，不自动写数据库</td><td class="bad">不会</td></tr>
+    </tbody>
   </table>
-  <p>判定规则：<b>宿主首段含 <code>dev</code> / <code>test</code> / <code>sit</code> / <code>uat</code></b>（形如 <code>test-zt</code>、<code>uat-zt</code>、<code>mdmtest</code> 都算），
-     另外放行 <code>localhost</code> 与 <code>127.0.0.1</code>；其余<b>一律只读</b>。默认拒绝而不是默认放行，这是刻意的。</p>
-  <p><b>公司主域（<code>joyintoy.cn</code>）下不带环境标记的宿主，一律按「生产」处理</b>——
-     例如 <code>zt.joyintoy.cn</code>、<code>auth.joyintoy.cn</code>。所以提示文案会直接说"这是生产环境"，
-     而不是含糊的"未知环境"。非公司域的陌生网站标为"未知"，同样只读。</p>
-  <p>只读时头部会显示 <code>🔒 只读</code> 徽标、「同步选中」置灰并写明原因。
-     <b>只读只挡写，采集与查看照常可用</b> —— 你在生产上仍然能把数据抓下来看，只是同步不出去。</p>
-  <p>确需在生产上同步时，点头部的 <code>开启写入</code>，需要<b>两步确认</b>：
-     先确认后果（会说明改动立即生效、且本工具没有撤销），再<b>手动输入当前环境的完整域名</b>。
-     开启后仅对<b>当前环境、当前页面会话</b>生效 —— <b>刷新页面即恢复只读</b>，不会一直留着一个"已经打开"的开关。</p>
-</div>
+  <div class="note">很多人第一次使用会误以为「清除 / 删除选中」会删除目标环境数据；它们只清本机采集缓存。目标环境的写入只有「同步选中」。</div>
 
-<div class="card">
-  <h2>⚠️ 注意事项</h2>
+  <h2 id="start">2. 快速开始（按顺序操作）</h2>
+  <div class="step">
+    <span class="step-num">1</span><span class="step-title">在源环境采集数据</span>
+    <p>打开源环境（如 dev）的字典管理页面（地址包含 <code>/MF_base/dict</code>）→ 搜索要同步的字典 → 点右下角 📋 展开面板 → 点底部 <span class="tag tag-purple">📥 一键采集</span>。</p>
+    <p>插件会拉取当前搜索结果中的字典类型及其字典值。可以多次搜索、多次采集，数据会合并去重；已有字典项重新采集会更新本地字段（如备注变更）。</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span><span class="step-title">在源页面勾选要同步的项</span>
+    <p>面板按树形列出采集到的字典类型和值。勾选/取消控制哪些需要同步：</p>
+    <ul>
+      <li>点分组 checkbox：整组全选/全不选；</li>
+      <li>点单条 checkbox：单独控制当前字典类型或字典值；</li>
+      <li>点工具栏 <span class="tag tag-blue">全选</span>：一键全选/全不选；</li>
+      <li><strong>只想同步某几条值</strong>：先取消整组，再勾选需要的值即可；字典类型与字典值各自独立，只勾值不会改动目标环境的字典类型本身；</li>
+      <li>未勾选的类型/值不会产生任何写请求，目标环境对应的已有数据（例如其他字典值的说明）原样保留。</li>
+    </ul>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span><span class="step-title">切到目标环境同步</span>
+    <p>打开目标环境（如 test）的字典管理页 → <strong>先搜索一次</strong>（让插件检测当前环境的 API 地址）→ 点 📋 打开面板 → 点 <span class="tag tag-green">📤 同步选中</span>。</p>
+    <p>插件会对勾选项执行“先查后改”：目标已有该字典类型/值则更新，没有则新增。字典值按<strong>同一个字典下的 value 精确匹配</strong>，不按 label 匹配；例如「年岁：year」会把目标已有的 year 更新为「岁：year」，不会新增重复的 year。</p>
+  </div>
+
+  <div class="flow">推荐顺序：
+源环境打开字典页 → 搜索 → 📋 打开面板 → 搜索并勾选 → 📥 一键采集 → 检查勾选 → 切到目标环境
+目标环境打开字典页 → 搜索一次 → 📋 打开面板 → 确认当前环境 → 📤 同步选中 → 展开日志核对结果</div>
+
+  <div class="note">
+    <strong>为什么目标环境要先搜索一次？</strong>插件需要从当前页面请求/环境中确认 API 地址和登录态。目标页面先搜索一次能让插件识别到正确的接口地址；切换标签页后打开面板会自动从本地存储刷新已采集数据，不需要重新采集。
+  </div>
+
+  <h2 id="select">3. 勾选规则（重点：部分同步）</h2>
+  <table>
+    <thead><tr><th>操作结果</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>整组勾选/取消</td><td>点击字典类型分组前的 checkbox，组内所有字典值和相关项一起切换</td></tr>
+      <tr><td>单条勾选/取消</td><td>点击某条字典类型或字典值前的 checkbox，只影响该条；分组头部会自动显示全选/半选状态</td></tr>
+      <tr><td>部分值同步</td><td>取消分组后只勾选需要的值，点「同步选中」时只同步这些值；类型行保持未勾选时<strong>不会写字典类型接口</strong></td></tr>
+      <tr><td>部分类型同步</td><td>取消分组后只勾选需要的字典类型，只同步这些类型；同组其他类型不写</td></tr>
+      <tr><td>只同步类型、不同步值</td><td>可以：勾选类型行但取消其下的值；类型更新，值不变</td></tr>
+      <tr><td>没有勾选任何项</td><td>点同步会提示「没有勾选任何数据」，不会发请求</td></tr>
+    </tbody>
+  </table>
+  <div class="warn">不要用分组 checkbox 来代替「部分选择」：分组 checkbox 会整组全选/全不选。需要只同步几条时，请先取消分组，再逐条勾选需要的值。</div>
+
+  <h2 id="strategy">4. 同步策略与写请求规则</h2>
   <ul>
-    <li>同步前在 <b>test 页面先搜索一次</b>，确保插件检测到正确的 API 地址</li>
-    <li>切换到 test 标签页后，打开面板会自动从存储刷新数据，无需手动刷新</li>
-    <li>字典的 <code>belongingProjectList</code> 同步时设为空数组（因列表 API 只返回展示文本，无法还原为项目编码）</li>
-    <li>同步使用 <b>先查后改</b> 策略：test 已有则走编辑接口，没有则走新增接口</li>
-    <li>头部徽标显示当前环境简称，鼠标悬停可看完整域名；旁边是扩展版本号（报问题时先对一下）</li>
+    <li><strong>先查后改</strong>：同步前先查询目标环境是否已存在对应字典类型/字典值；存在走编辑，不存在走新增。</li>
+    <li><strong>字典类型</strong>：按类型标识匹配，存在则更新、不存在则新增；只应写勾选的类型行。</li>
+    <li><strong>字典值</strong>：按同一字典类型下的 <code>dictValue</code> 精确匹配（不是按中文 label 猜）；匹配到就更新，匹配不到才新增。查询结果有模糊匹配时也必须找精确 value。</li>
+    <li><strong>未勾选的行不产生写请求</strong>：不会因为同组其他项被同步而覆盖它们。</li>
+    <li><strong>只勾字典值不会自动创建目标字典类型</strong>：如果目标环境没有对应字典类型，只勾值同步时会跳过并在日志里报「无对应字典类型」，需要先在目标环境准备类型，或同时勾选类型一起同步。</li>
+    <li><strong>同步接口失败/返回异常不会降级为新增</strong>：避免查询失败后误以为不存在又插入重复数据；看日志按错误处理。</li>
+    <li>字典值的 <code>belongingProjectList</code> 同步时为空数组（列表接口只返回展示文本，无法还原项目编码）。</li>
   </ul>
-</div>
 
-</div>
+  <h2 id="panel">5. 面板按钮速查</h2>
+  <table>
+    <thead><tr><th>位置</th><th>按钮/元素</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>右下角</td><td>📋 浮动按钮</td><td>展开/收起面板；可拖动位置</td></tr>
+      <tr><td>面板头部</td><td>版本号 / 环境徽标 / 🔒 只读</td><td>确认扩展版本、当前宿主环境和是否可写；鼠标悬停看完整域名</td></tr>
+      <tr><td>面板头部</td><td>开启写入 / 恢复只读</td><td>只读环境临时放开写入；需要两步确认，仅当前页面会话有效</td></tr>
+      <tr><td>工具栏</td><td>全选</td><td>全选/全不选当前所有采集项</td></tr>
+      <tr><td>工具栏</td><td>类型数 / 值数</td><td>已采集的字典类型数量和字典值数量</td></tr>
+      <tr><td>工具栏</td><td><span class="tag tag-green">📤 同步选中</span></td><td>把勾选项同步到当前环境（写操作，受只读与环境约束）</td></tr>
+      <tr><td>工具栏</td><td><span class="tag tag-red">🗑 删除选中</span></td><td>从本地采集列表移除勾选项，不影响目标数据库</td></tr>
+      <tr><td>工具栏</td><td><span class="tag tag-purple">🎯 引导</span> / <span class="tag tag-purple">❓</span></td><td>打开面板内 10 步 Tour 引导 / 打开发起本手册</td></tr>
+      <tr><td>列表</td><td>树形字典类型、值、checkbox</td><td>查看采集结果并勾选参与同步的项；分组可展开/折叠</td></tr>
+      <tr><td>底部</td><td><span class="tag tag-purple">📥 一键采集</span></td><td>采集当前页面搜索结果的类型和值，合并进本地列表</td></tr>
+      <tr><td>底部</td><td><span class="tag tag-red">🗑 清除</span></td><td>清空本地全部采集数据（不改目标环境）</td></tr>
+      <tr><td>底部</td><td>同步日志</td><td>查看新增、更新、跳过、失败原因；点击标题折叠/展开</td></tr>
+      <tr><td>左下角</td><td>斜纹拖拽手柄</td><td>往左拖变宽、往上拖变高，调整后宽高会被记住</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="safety">6. 环境只读保护与写入开关</h2>
+  <p>同步会写数据库配置，插件按域名自动判断能否写入：</p>
+  <table>
+    <thead><tr><th>宿主形态</th><th>识别为</th><th>可写</th></tr></thead>
+    <tbody>
+      <tr><td><code>mdmdev.joyintoy.cn</code></td><td>开发</td><td class="ok">是</td></tr>
+      <tr><td><code>test-zt.joyintoy.cn</code></td><td>测试</td><td class="ok">是</td></tr>
+      <tr><td><code>uat-zt.joyintoy.cn</code></td><td>验收测试</td><td class="ok">是</td></tr>
+      <tr><td><code>zt.joyintoy.cn</code> / <code>auth.joyintoy.cn</code> / <code>www.joyintoy.cn</code></td><td>生产</td><td class="bad">否</td></tr>
+      <tr><td><code>stg-auth.joyintoy.cn</code></td><td>预发</td><td class="bad">否</td></tr>
+      <tr><td>其他不在白名单的域名</td><td>未知</td><td class="bad">否</td></tr>
+    </tbody>
+  </table>
+  <p>判定规则：宿主首段含 <code>dev</code> / <code>test</code> / <code>sit</code> / <code>uat</code>（形如 <code>mdmdev</code>、<code>test-zt</code>、<code>mdmtest</code> 等）或 <code>localhost</code> / <code>127.0.0.1</code> 可写；<strong>公司主域下不带环境标记的宿主按生产处理</strong>；非公司主域陌生站点按未知处理；生产、预发和未知一律只读。</p>
+  <ul>
+    <li>只读时头部显示 🔒 只读徽标，「同步选中」置灰并写明原因。</li>
+    <li><strong>只读只挡写</strong>，采集和查看照常可用。</li>
+    <li>确需在生产写入：点头部「开启写入」→ 确认后果 → 手动输入完整当前域名；<strong>仅当前环境、当前页面会话有效，刷新页面即恢复只读</strong>。</li>
+    <li>只读拦截同时覆盖 add/edit 等写接口，不只是隐藏按钮。</li>
+  </ul>
+
+  <h2 id="faq">7. 常见问题</h2>
+  <h3>面板不出现 / 按钮找不到？</h3>
+  <p>确认当前地址包含 <code>/MF_base/dict</code>；到 <code>chrome://extensions</code> 确认扩展已启用，更新后要点「重新加载」并刷新页面。面板是右下角 📋 圆形按钮，点击展开。</p>
+
+  <h3>点「一键采集」提示没数据 / 采集不到？</h3>
+  <p>先在字典页面搜索并确认页面已经显示字典列表，再点采集；插件抓取的是当前搜索结果。可以多次搜索分别采集，数据会合并。开发环境接口地址识别失败时，先刷新/重新搜索一次让页面产生请求。</p>
+
+  <h3>点「同步选中」是灰色的？</h3>
+  <p>检查是否在只读环境（生产/预发/未知域名默认只读）、是否已勾选任何数据。只读时看头部 🔒 徽标和按钮提示；需要写入时按安全规则开启写入或切到可写环境。</p>
+
+  <h3>只想同步几条字典值，结果整组都同步了？</h3>
+  <p>不要直接点分组 checkbox（它会整组全选）。先取消分组，再逐条勾选需要的字典值，然后同步。列表头和勾选状态都能看出当前选了什么；日志会按实际勾选数量显示。</p>
+
+  <h3>我只勾了字典值，目标环境为什么没新增类型/值？</h3>
+  <p>只勾值不会自动改变目标环境的字典类型；如果目标环境本来没有对应字典类型，插件会跳过该组并在日志提示「无对应字典类型」。请先在目标环境建类型，或在源列表同时勾选类型后一起同步。</p>
+
+  <h3>为什么按 value 匹配而不是按中文名称？</h3>
+  <p>字典值的稳定业务标识是 <code>dictValue</code>，中文 label 可改；插件用同一字典下的 value 精确匹配目标记录，避免中文重名或改名导致重复新增/改错。</p>
+
+  <h3>「删除选中」「清除」会把目标环境字典删掉吗？</h3>
+  <p>不会。它们只清本地采集列表/缓存。目标环境数据库删除不在本工具能力范围内，切勿以此当作目标环境删除操作。</p>
+
+  <h3>同步完成后怎么撤销？</h3>
+  <p>Dict Sync 没有一键撤销。执行前请确认勾选范围、目标环境和只读状态；需要恢复时在目标环境按日志/原值人工处理。</p>
+
+  <h3>字典值同步失败/报错怎么办？</h3>
+  <p>展开底部「同步日志」查看具体失败原因；不要连续重复点同步（部分请求可能已成功）。确认网络、登录态、目标环境权限和必填字段后，只重新勾选需要补的项再同步。</p>
+
+  <h3>面板太大/太小？</h3>
+  <p>拖动右下角 📋 圆形按钮移动位置；拖面板左下角斜纹手柄可以调整宽高（往左变宽、往上变高），大小会记住。</p>
+
+  <h2 id="checklist">8. 操作前检查清单</h2>
+  <div class="card">
+    <h3>每次同步前</h3>
+    <ul>
+      <li>□ 当前页面在正确的环境（看头部宿主/环境徽标）且已登录</li>
+      <li>□ 源环境已搜索并点击「一键采集」，本地列表有数据</li>
+      <li>□ 勾单选对了：全选 / 分组 / 只勾个别值；需要只同步值时已取消分组</li>
+      <li>□ 已确认目标环境是当前页面，且已先搜索一次让插件识别 API 地址</li>
+      <li>□ 目标环境可写（不是 🔒 只读）；生产写入已明确知道后果且已两步开启写入</li>
+      <li>□ 知道 Dict Sync 没有撤销；执行后准备展开日志核对结果</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>新人推荐顺序</h3>
+    <ol>
+      <li>先点面板工具栏的 <span class="tag tag-purple">🎯 引导</span> 看一遍 10 步 Tour；</li>
+      <li>回到本手册看「勾选规则」和「同步策略」；</li>
+      <li>在测试环境先采集一小批字典值，只勾 1~2 条试同步并看日志；</li>
+      <li>确认目标结果正确后，再扩大同步范围。</li>
+    </ol>
+  </div>
+
+  <footer>
+    Dict Sync <span id="help-version-footer">-</span> · Chrome Extension · 字典配置同步工具<br>
+    记不住时点面板「🎯 引导」看漫游，或随时打开本手册查。
+  </footer>
+
+  <script src="help.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dict Sync - 字典同步工具",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "将测试环境的字典配置同步到目标环境（生产环境只读）",
   "permissions": [
     "storage",
@@ -19,7 +19,7 @@
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
-      "js": ["env-guard.js", "content.js"],
+      "js": ["env-guard.js", "content.js", "tour.js"],
       "css": ["content.css"],
       "run_at": "document_end"
     }

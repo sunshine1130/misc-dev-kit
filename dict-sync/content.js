@@ -911,19 +911,20 @@
           '</div>' +
           '<div id="ds-content" class="dict-sync-content">' +
             // ── 工具栏 ──
-            '<div class="ds-toolbar">' +
+            '<div class="ds-toolbar" id="ds-toolbar">' +
               '<label class="ds-check-all"><input type="checkbox" id="ds-select-all"> 全选</label>' +
               '<span class="ds-summary">📘<b id="ds-type-cnt">0</b> 📗<b id="ds-val-cnt">0</b></span>' +
               '<span style="flex:1"></span>' +
               '<button id="ds-sync-sel" class="ds-btn ds-btn-sm ds-btn-primary">📤 同步选中</button>' +
               '<button id="ds-del-sel" class="ds-btn ds-btn-sm ds-btn-danger">🗑 删除选中</button>' +
+              '<button id="ds-tour" class="ds-btn ds-btn-sm" title="使用引导（Tour）：按步骤了解字典同步怎么用" style="padding:2px 6px;font-size:11px">🎯 引导</button>' +
               '<button id="ds-help" class="ds-btn ds-btn-sm" title="使用说明" style="padding:2px 6px;font-size:11px">❓</button>' +
             '</div>' +
             // ── 数据列表 ──
             '<div id="ds-list" class="ds-list"></div>' +
             // ── 操作按钮 ──
             '<div class="ds-divider"></div>' +
-            '<div class="ds-actions">' +
+            '<div class="ds-actions" id="ds-actions">' +
               '<button id="ds-capture" class="ds-btn ds-btn-primary" style="flex:2">📥 一键采集</button>' +
               '<button id="ds-clear-all" class="ds-btn ds-btn-danger" style="flex:1">🗑 清除</button>' +
             '</div>' +
@@ -967,6 +968,13 @@
       safeBind('ds-del-sel', 'click', deleteSelected);
       safeBind('ds-help', 'click', function () {
         window.open(chrome.runtime.getURL('help.html'), '_blank');
+      });
+      safeBind('ds-tour', 'click', function () {
+        if (window.DictSyncTour && typeof window.DictSyncTour.start === 'function') {
+          window.DictSyncTour.start();
+        } else {
+          console.warn('[Dict Sync] tour.js 未加载，无法启动引导');
+        }
       });
       safeBind('ds-write-toggle', 'click', function () {
         if (_writeOverrideHost === window.location.hostname) disableWriteOverride();
