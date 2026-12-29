@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth Field Quick Uncheck</title>
+  <style>
+    body { margin: 0; padding: 14px 16px; width: 300px; color: #1f2329; font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    h1 { margin: 0 0 6px; color: #08979c; font-size: 15px; }
+    .version { color: #8c8c8c; font-size: 12px; font-weight: 400; margin-left: 6px; }
+    p { margin: 5px 0; color: #595959; font-size: 12px; }
+    code { padding: 1px 4px; border-radius: 3px; background: #e6fffb; color: #08979c; font-size: 12px; }
+    .box { padding: 8px 10px; margin-top: 8px; border-radius: 6px; background: #f7f9fc; }
+  </style>
+</head>
+<body>
+  <h1>字段可编辑批量取消<span class="version" id="popup-version">-</span></h1>
+  <div class="box">
+    <p>1. 打开 auth 角色管理，点某个角色的「编辑」。</p>
+    <p>2. 展开要处理的字段分组。</p>
+    <p>3. 点分组标题旁的「取消可编辑」按钮。</p>
+    <p>4. 检查后自行点弹窗「确定」保存；不保存可点「取消」。</p>
+  </div>
+  <p>本插件只点击页面已有的「可编辑」复选框，不调用后端写接口、不自动保存；「可见」不变。</p>
+  <script src="popup.js"></script>
+</body>
+</html>

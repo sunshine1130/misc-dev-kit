@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Auth Field Quick Uncheck - 字段可编辑批量取消",
+  "version": "1.0.0",
+  "description": "在 auth 角色编辑弹窗中按字段分组一键取消可编辑，可见状态保持不变",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.joyintoy.cn/*",
+        "http://*.joyintoy.cn/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auth Field Quick Uncheck"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
