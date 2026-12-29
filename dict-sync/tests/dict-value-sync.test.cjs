@@ -12,16 +12,20 @@ const start = source.indexOf('  async function searchDictType(');
 const end = source.indexOf('  // ==================== 删除选中', start);
 assert.ok(start >= 0 && end > start);
 
-function createContext(callApi, values = []) {
+function createContext(callApi, values = [], options = {}) {
+  const valueGroups = options.capturedDictValues || [{
+    dictTypeId: 'source-unit', dictType: 'unit', values,
+    ...(options.valueGroupSel === undefined ? {} : { _sel: options.valueGroupSel }),
+  }];
   const context = vm.createContext({
     callApi,
-    capturedDictTypes: [],
-    capturedDictValues: [{ dictTypeId: 'source-unit', dictType: 'unit', values }],
+    capturedDictTypes: options.capturedDictTypes || [],
+    capturedDictValues: valueGroups,
     syncStatus: 'idle',
     syncStats: { ok: 0, warn: 0, err: 0 },
     syncLog: [],
-    countSelectedTypes: () => 0,
-    countSelectedValues: () => values.length,
+    countSelectedTypes: options.countSelectedTypes || (() => 0),
+    countSelectedValues: options.countSelectedValues || (() => values.length),
     resetStats() {},
     refreshPanel() {},
     log() {},
@@ -41,7 +45,7 @@ function listResponse(list, total = list.length) {
   return { code: 200, data: { list, total } };
 }
 
-async function syncValues(target, values, queryResponse) {
+async function syncValues(target, values, queryResponse, options = {}) {
   const calls = [];
   const context = createContext(async (api, data) => {
     calls.push({ api, data });
@@ -54,7 +58,7 @@ async function syncValues(target, values, queryResponse) {
       return queryResponse || listResponse(target);
     }
     return { code: 200 };
-  }, values);
+  }, values, options);
   await context.syncSelected();
   return calls.filter(({ api }) => /\/dictData\/(add|edit)$/.test(api));
 }
@@ -115,4 +119,56 @@ test('failed or malformed queries do not fall through to adding a duplicate', as
     const writes = await syncValues([], [{ dictLabel: '岁', dictValue: 'year' }], response);
     assert.equal(writes.length, 0);
   }
+});
+
+test('group is unchecked but individual values are selected: only selected values sync', async () => {
+  const writes = await syncValues(
+    [
+      { id: 'target-sh', dictLabel: '上海', dictValue: 'sh', remark: '旧说明' },
+      { id: 'target-tj', dictLabel: '天津', dictValue: 'tj', remark: '天津原说明' },
+    ],
+    [
+      { id: 'source-bj', dictLabel: '北京', dictValue: 'bj', _sel: false },
+      { id: 'source-sh', dictLabel: '上海', dictValue: 'sh', remark: '新说明', _sel: true },
+      { id: 'source-tj', dictLabel: '天津', dictValue: 'tj', remark: '天津新说明', _sel: false },
+      { id: 'source-sz', dictLabel: '深圳', dictValue: 'sz', remark: '深圳说明', _sel: true },
+    ],
+    null,
+    { valueGroupSel: false },
+  );
+  assert.deepEqual(writes.map((w) => w.api), ['/base/dictData/edit', '/base/dictData/add']);
+  assert.deepEqual(writes.map((w) => w.data.dictValue), ['sh', 'sz']);
+  assert.equal(writes[0].data.id, 'target-sh');
+  assert.equal(writes[0].data.remark, '新说明');
+  assert.equal(writes[1].data.remark, '深圳说明');
+});
+
+test('group is unchecked but individual dict types are selected: unselected types are skipped', async () => {
+  const writes = [];
+  const context = createContext(async (api, data) => {
+    if (api === '/base/dictType/listPage') {
+      return listResponse([
+        { id: 'target-region', dictType: 'region' },
+        { id: 'target-other', dictType: 'other' },
+      ].filter((row) => !data.dictType || row.dictType === data.dictType));
+    }
+    if (api === '/base/dictType/edit' || api === '/base/dictType/add') {
+      writes.push({ api, data });
+      return { code: 200 };
+    }
+    return { code: 200 };
+  }, [], {
+    capturedDictTypes: [{
+      dictType: 'region', _sel: false,
+      list: [
+        { id: 'source-region', dictType: 'region', dictName: '地区', _sel: true },
+        { id: 'source-other', dictType: 'other', dictName: '其他', _sel: false },
+      ],
+    }],
+    countSelectedTypes: () => 1,
+  });
+  await context.syncSelected();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].api, '/base/dictType/edit');
+  assert.equal(writes[0].data.id, 'target-region');
 });

@@ -127,10 +127,13 @@
     capturedDictValues.forEach(function (g) { n += (g.values ? g.values.length : 0); });
     return n;
   }
+  // 选中数只数具体行（字典类型行 / 字典值行）的 _sel，不看分组上的 _sel。
+  // 分组 _sel 是"整组全选/全不选"的聚合值：组内只勾一部分时它必然是 false。
+  // 如果拿它当闸门，用户取消一条再勾回其他条后，面板会显示 0 条已选、点同步也整组跳过——
+  // 这正是"只能全选同步、不能只同步部分值"的原因。分组 _sel 只保留给整组切换用。
   function countSelectedTypes() {
     var n = 0;
     capturedDictTypes.forEach(function (g) {
-      if (g._sel === false) return;
       (g.list || []).forEach(function (d) { if (d._sel !== false) n++; });
     });
     return n;
@@ -138,7 +141,6 @@
   function countSelectedValues() {
     var n = 0;
     capturedDictValues.forEach(function (g) {
-      if (g._sel === false) return;
       (g.values || []).forEach(function (v) { if (v._sel !== false) n++; });
     });
     return n;
@@ -717,7 +719,8 @@
       // ── Step 1: 同步字典类型（先查后改） ──
       for (var gi = 0; gi < capturedDictTypes.length; gi++) {
         var g = capturedDictTypes[gi];
-        if (g._sel === false) continue;
+        // 只按每个字典类型行的 _sel 判断，不能看分组 _sel：部分勾选时分组 _sel=false，
+        // 跳过整组会把用户明确勾中的类型一起丢掉（字典值那一步同理）。
         for (var di = 0; di < g.list.length; di++) {
           var dict = g.list[di];
           if (dict._sel === false) continue;
@@ -767,7 +770,11 @@
       // ── Step 2: 同步字典值（先查后改） ──
       for (var vi = 0; vi < capturedDictValues.length; vi++) {
         var vg = capturedDictValues[vi];
-        if (vg._sel === false) continue;
+        // 与 Step 1 同理：分组 _sel 只是聚合值，只勾组内个别值时应照常同步这些值，
+        // 未勾选的值由下面的逐条判断跳过。
+        // 整组一个都没勾时才跳过，避免为不参与的字典白查类型、还打出误导的"无对应字典类型"。
+        var hasSelectedValue = (vg.values || []).some(function (v) { return v._sel !== false; });
+        if (!hasSelectedValue) continue;
         var tid = idMap[vg.dictTypeId];
         if (!tid) {
           var ex = await searchDictType(vg.dictType);

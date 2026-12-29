@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dict Sync - 字典同步工具",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "将测试环境的字典配置同步到目标环境（生产环境只读）",
   "permissions": [
     "storage",
