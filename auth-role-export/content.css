@@ -1,0 +1,450 @@
+/* Auth Role Export - 弹窗样式（注入到 Shadow Root） */
+:host {
+  all: initial;
+}
+
+.are-root,
+.are-root * {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1f2329;
+}
+
+.are-launcher {
+  position: fixed;
+  /* 放在页面右上角，与位于右下角的 auth-resource-sync 同步按钮分开 */
+  /* 落在顶部栏右侧、用户头像左边的空白区，避免遮住内容区的“设置”等操作 */
+  top: 8px;
+  right: 200px;
+  bottom: auto;
+  left: auto;
+  z-index: 2147483645;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 22px;
+  padding: 0 14px;
+  height: 40px;
+  background: linear-gradient(135deg, #722ed1 0%, #9254de 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(114, 46, 209, 0.38);
+}
+.are-launcher svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.are-launcher:hover {
+  background: linear-gradient(135deg, #9254de 0%, #b37feb 100%);
+  box-shadow: 0 8px 22px rgba(114, 46, 209, 0.48);
+}
+/* `.are-root *` 的默认文字颜色优先级高于单类选择器；这里明确覆盖为纯白，避免紫底灰字看不清 */
+.are-root .are-launcher,
+.are-root .are-launcher span,
+.are-root .are-launcher svg,
+.are-root .are-launcher svg * {
+  color: #fff;
+}
+
+.are-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.are-overlay[hidden] {
+  display: none !important;
+}
+
+.are-modal {
+  width: min(1120px, 92vw);
+  height: min(760px, 88vh);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.are-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f7f9fc;
+  border-bottom: 1px solid #e5e7eb;
+  flex: 0 0 auto;
+}
+.are-title {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.are-version {
+  margin-left: 6px;
+  color: #8c8c8c;
+  font-size: 12px;
+  font-weight: 400;
+}
+.are-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.are-env {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #595959;
+  font-size: 12px;
+}
+.are-close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0 4px;
+  color: #8c8c8c;
+}
+.are-close:hover {
+  color: #ff4d4f;
+}
+
+.are-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  flex: 0 0 auto;
+}
+.are-field-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.are-api-base {
+  margin-left: auto;
+  color: #8c8c8c;
+  font-size: 12px;
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.are-select,
+.are-input {
+  height: 30px;
+  border: 1px solid #d9d9d9;
+  border-radius: 5px;
+  padding: 0 8px;
+  background: #fff;
+  outline: none;
+  min-width: 0;
+}
+.are-select:focus,
+.are-input:focus {
+  border-color: #4096ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.12);
+}
+.are-select:disabled,
+.are-input:disabled {
+  background: #f5f5f5;
+  color: #bfbfbf;
+  cursor: not-allowed;
+}
+#are-app-select {
+  min-width: 260px;
+  max-width: 420px;
+}
+.are-select-small {
+  width: 100px;
+}
+
+.are-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px 0;
+  border-bottom: 1px solid #e5e7eb;
+  flex: 0 0 auto;
+}
+.are-tab {
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 7px 12px;
+  cursor: pointer;
+  color: #595959;
+  font-size: 13px;
+}
+.are-tab:hover {
+  color: #1677ff;
+}
+.are-tab-active {
+  color: #1677ff;
+  border-bottom-color: #1677ff;
+  font-weight: 600;
+}
+
+.are-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 16px 16px;
+}
+.are-pane[hidden] {
+  display: none !important;
+}
+
+.are-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.are-role-toolbar .are-input {
+  width: 240px;
+}
+.are-selected {
+  margin-left: 4px;
+  color: #595959;
+}
+.are-btn {
+  height: 30px;
+  border: 1px solid #d9d9d9;
+  border-radius: 5px;
+  padding: 0 10px;
+  background: #fff;
+  color: #1f2329;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.are-btn:hover:not(:disabled) {
+  border-color: #4096ff;
+  color: #1677ff;
+}
+.are-btn:disabled {
+  color: #bfbfbf;
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+.are-btn-primary {
+  background: #1677ff;
+  border-color: #1677ff;
+  color: #fff;
+}
+.are-btn-primary:hover:not(:disabled) {
+  background: #4096ff;
+  border-color: #4096ff;
+  color: #fff;
+}
+.are-btn-primary:disabled {
+  background: #a6c8ff;
+  border-color: #a6c8ff;
+  color: #fff;
+}
+.are-btn-small {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.are-status {
+  min-height: 20px;
+  margin: 8px 0 4px;
+  color: #595959;
+  font-size: 12px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  flex: 0 0 auto;
+}
+.are-status:empty {
+  min-height: 0;
+  margin: 0;
+}
+.are-status-success { color: #389e0d; }
+.are-status-error { color: #cf1322; }
+.are-status-warn { color: #d46b08; }
+.are-status-info { color: #1677ff; }
+
+.are-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+}
+.are-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.are-table th,
+.are-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.are-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fafafa;
+  font-weight: 600;
+  color: #434343;
+}
+.are-table tbody tr:hover {
+  background: #f5f9ff;
+}
+.are-check-cell {
+  width: 36px;
+  text-align: center !important;
+}
+.are-empty {
+  padding: 22px 10px !important;
+  text-align: center !important;
+  color: #8c8c8c;
+  white-space: normal !important;
+}
+.are-empty-error {
+  color: #cf1322;
+}
+
+/* 资源反查布局 */
+#are-pane-res > .are-row .are-input {
+  width: 320px;
+}
+.are-res-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.4fr);
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 8px;
+}
+.are-res-list-wrap,
+.are-res-result {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.are-res-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 4px;
+}
+.are-res-empty {
+  padding: 18px 10px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.are-resource-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 8px;
+  margin: 2px 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.are-resource-row:hover {
+  background: #f5f9ff;
+}
+.are-resource-row input[type="radio"] {
+  cursor: pointer;
+}
+.are-type-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #e6f4ff;
+  color: #1677ff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.are-res-name {
+  font-weight: 600;
+  word-break: break-all;
+}
+.are-res-path {
+  width: 100%;
+  color: #8c8c8c;
+  font-size: 12px;
+  word-break: break-all;
+}
+.are-res-meta {
+  width: 100%;
+  color: #8c8c8c;
+  font-size: 12px;
+  word-break: break-all;
+}
+.are-target-info {
+  padding: 8px 10px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #434343;
+  flex: 0 0 auto;
+  word-break: break-word;
+}
+.are-summary {
+  margin: 8px 0 4px;
+  color: #434343;
+  font-size: 12px;
+  word-break: break-word;
+  flex: 0 0 auto;
+}
+.are-summary:empty {
+  margin: 0;
+}
+.are-warning {
+  color: #d46b08;
+}
+
+@media (max-width: 820px) {
+  .are-modal {
+    width: 96vw;
+    height: 92vh;
+  }
+  .are-res-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(160px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .are-res-list-wrap {
+    min-height: 160px;
+  }
+  #are-app-select {
+    min-width: 180px;
+  }
+  .are-api-base {
+    display: none;
+  }
+}

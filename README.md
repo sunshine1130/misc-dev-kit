@@ -17,6 +17,7 @@
 | 扩展 | 用途 |
 | --- | --- |
 | `auth-resource-sync` | 权限资源跨环境同步（路由/菜单/按钮/字段/数据权限）；用户账号的应用+角色跨环境/同环境同步，支持执行后撤销 |
+| `auth-role-export` | 角色信息、关联人员、角色权限（菜单/按钮/字段）只读导出（Excel / HTML 树形）；菜单/按钮/字段权限反查（含字段可见/可编辑），仅调用查询接口 |
 | `dict-sync` | 数据字典同步（类型 + 值）；生产/未知域名只读，可在面板头部两步开启写入 |
 | `fba-segment-matcher` | FBA 分段匹配 |
 
@@ -104,9 +105,11 @@ git config --global http.proxy http://127.0.0.1:7890   # 用完记得 unset
 
 ## 五、安全边界（重要）
 
-- **扩展只在公司域名生效**：`auth-resource-sync` 与 `dict-sync` 的 `content_scripts.matches`、
+- **扩展只在公司域名生效**：`auth-resource-sync`、`auth-role-export` 与 `dict-sync` 的 `content_scripts.matches`、
   `host_permissions`、`web_accessible_resources` 都已收窄为 `*.joyintoy.cn` 加
   `localhost` / `127.0.0.1`，不再向任意网站注入脚本。
+- **`auth-role-export` 纯只读**：只允许调用 5 个查询接口（应用/角色/角色详情/角色用户/角色权限树），
+  不提供任何写入、同步、导入能力，也不参与上述可写环境白名单逻辑。
 - **生产默认只读**（两个扩展同一套规则）：可写白名单为**宿主首段含**
   `dev` / `test` / `sit` / `uat` 的环境（形如 `test-zt` / `uat-zt` / `mdmtest` 都算），
   另放行 `localhost`、`127.0.0.1`；**其余一律禁止写入**，采集与查看不受影响。

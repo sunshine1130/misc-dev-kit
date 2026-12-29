@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth Role Export - 使用说明</title>
+  <style>
+    body {
+      margin: 0 auto;
+      max-width: 860px;
+      padding: 24px;
+      color: #1f2329;
+      font-size: 14px;
+      line-height: 1.8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    h1 { margin-bottom: 4px; font-size: 22px; color: #1677ff; }
+    h2 { margin-top: 26px; padding-bottom: 6px; border-bottom: 2px solid #1677ff; font-size: 17px; }
+    h3 { margin-top: 18px; font-size: 15px; color: #434343; }
+    .meta { color: #8c8c8c; font-size: 12px; }
+    .step {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border-left: 4px solid #1677ff;
+      border-radius: 0 6px 6px 0;
+      background: #f7f9fc;
+    }
+    .note {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border-left: 4px solid #faad14;
+      border-radius: 0 6px 6px 0;
+      background: #fffbe6;
+    }
+    code {
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #f0f5ff;
+      color: #1677ff;
+      font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+    th, td { padding: 7px 8px; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #fafafa; }
+    ul { padding-left: 20px; }
+    .green { color: #389e0d; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Auth Role Export - 使用说明</h1>
+  <p class="meta">版本：<span id="help-version">-</span> ｜ 只读导出工具，不修改任何权限数据</p>
+
+  <h2>一、打开方式</h2>
+  <div class="step">
+    1. 在 Chrome 中加载或更新扩展后，打开 auth 权限管理页面（地址包含 <code>/MF_auth/</code>，例如应用列表 / 角色管理 / 用户管理）。<br>
+    2. 点击页面右上角的紫色 <b>「角色导出」</b> 悬浮按钮。<br>
+    3. 在弹窗顶部选择需要处理的应用；两个页签共用这个应用选择。
+  </div>
+  <div class="note">
+    应用下拉只展示当前登录账号可见/有管理权限的应用。看不到某个应用，通常是当前账号不是该应用管理员，需要向管理员申请权限，不是数据丢失。
+  </div>
+
+  <h2>二、角色导出</h2>
+  <div class="step">
+    1. 选择应用，等待该应用的角色全部加载出来。<br>
+    2. 在搜索框按角色编码或角色名称筛选；勾选需要的角色，也可以用表头复选框「全选当前筛选」。<br>
+    3. 点击 <b>「导出 Excel」</b>，浏览器会生成并下载一个 <code>.xlsx</code> 文件；也可以点击 <b>「导出 HTML（树形）」</b> 生成独立的 HTML 文件。
+  </div>
+  <h3>导出文件包含三个 Sheet</h3>
+  <table>
+    <thead><tr><th>Sheet</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>角色信息</td><td>应用编码、应用名称、角色ID、角色编码、角色名称、关联用户数、创建时间、创建人、更新时间、更新人</td></tr>
+      <tr><td>关联人员</td><td>一行一条「角色-人员」关系：应用、角色信息、用户ID、用户账号、用户名称、用户类型</td></tr>
+      <tr><td>角色权限</td><td>一行一条「角色-资源权限」：应用、角色信息、资源ID、权限类型（目录/菜单/按钮/字段/字段明细/数据）、权限名称、权限字符、权限编码、<b>可见、可编辑</b>、路由地址、页面key、父级路径、权限依据</td></tr>
+    </tbody>
+  </table>
+  <p>关联用户数是导出时实时查询得到的，与人员 Sheet 的行数一致；没有关联用户的角色仍会出现在「角色信息」里，用户数为 0，人员 Sheet 不会有该角色行。</p>
+  <p>「角色权限」Sheet 会按角色列出菜单、按钮、字段等资源；字段明细显示可见/可编辑。开启「不需要设置权限」（allPermission）的角色会按资源树展开全部菜单/按钮/字段，每行权限依据标记为「全部权限」；未配置任何资源的角色导出一行「未配置任何权限」。所有 Sheet 的表头使用紫色背景、白色加粗文字，与数据行区分。</p>
+  <p>「角色权限」Sheet 中「可见」「可编辑」两列紧跟在「权限编码」列后面，非空值使用红色加粗文字，方便单独查看。</p>
+  <p><b>HTML（树形）导出</b>：生成一个本地 HTML 文件，左侧按角色导航，右侧展示该角色关联人员以及树形权限结构（目录 / 菜单 / 按钮 / 字段 / 字段明细），支持展开/收起和查看字段可见、可编辑状态。其中「可见」用黄色标签、「可编辑」用紫色标签，值为「是」时使用红色字体，值为「否」时使用黑色字体。</p>
+  <div class="note">
+    导出过程中如果任意一个角色的权限详情或关联用户获取失败，或者资源树获取失败，本次不会生成文件，并会列出失败的角色与原因，避免留下不完整数据。请解决后重试。
+  </div>
+
+  <h2>三、菜单 / 按钮 / 字段权限反查</h2>
+  <div class="step">
+    1. 切到「菜单/按钮/字段反查」页签，选择应用后等待资源树加载。<br>
+    2. 在资源搜索框输入名称、编码、权限字符、路由或 pageKey；也可按类型筛选（目录 / 菜单 / 按钮 / 字段 / 数据）。<br>
+    3. 选中一个资源节点，点击 <b>「查询角色权限」</b>，右侧会列出拥有该节点权限的角色。
+  </div>
+  <h3>字段权限示例</h3>
+  <p>例如要查「SKU 管理」下的「适用年龄」字段权限：在资源搜索框输入 <code>适用年龄</code>，类型筛选选「字段」，再按实际路径选择字段明细（例如 <code>MDM主数据 / SKU管理 / 编辑/新增字段-产品 / 适用年龄起</code>）后查询。</p>
+  <p>字段明细的查询结果会多出 <b>可见</b>、<b>可编辑</b> 两列：</p>
+  <ul>
+    <li><code>是</code> / <code>否</code>：来自该角色已保存的字段权限；</li>
+    <li><code>未返回</code>：接口没有返回该字段状态，不代表“没有权限”；</li>
+    <li><code>全部权限</code>：该角色被设置为不需要单独配置权限（<code>allPermission=1</code>），按全权限角色命中。</li>
+  </ul>
+  <h3>命中依据说明</h3>
+  <ul>
+    <li><b>全部权限</b>：角色开启「不需要设置权限」，查询任何节点都命中。</li>
+    <li><b>显式授权</b>：角色已保存的资源列表里包含目标节点。</li>
+    <li>父子联动开启时，页面保存的父节点可能代表“部分子权限”；本工具按 auth 保存的节点查询，不额外推导未保存的继承关系。</li>
+  </ul>
+  <div class="note">
+    如果出现「部分角色详情获取失败」，结果不完整：命中数只代表成功获取详情的角色，请点击「刷新数据」后重试，不要把它当成“其他角色都没有权限”。
+  </div>
+
+  <h2>四、只读安全边界</h2>
+  <p class="green">本扩展只调用以下 5 个查询接口，禁止调用任何修改数据接口：</p>
+  <table>
+    <thead><tr><th>用途</th><th>接口</th></tr></thead>
+    <tbody>
+      <tr><td>应用下拉</td><td><code>/auth2/app/selectApp</code></td></tr>
+      <tr><td>角色列表</td><td><code>/auth2/role/listByPage</code></td></tr>
+      <tr><td>角色详情（含权限节点）</td><td><code>/auth2/role/selectRoleDetail</code></td></tr>
+      <tr><td>角色关联用户</td><td><code>/auth2/role/selectUser</code></td></tr>
+      <tr><td>角色权限资源树</td><td><code>/auth2/resource/resourceTreeListForRole</code></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>所有接口虽然使用 POST（与 auth 页面现有风格一致），但业务语义均为只读；扩展内部有双层白名单校验，白名单之外的路径直接拒绝，不会发出请求。</li>
+    <li>不提供写入、同步、导入、删除、改字段权限等任何能力，也不模拟页面点击绕行。</li>
+    <li>导出文件在浏览器本地生成，不上传任何服务器；扩展不持久化角色、用户、权限数据，刷新页面即清。</li>
+    <li>导出只包含用户ID、账号、姓名、类型，不包含手机号、邮箱、部门、工号、密码。</li>
+  </ul>
+
+  <h2>五、常见问题</h2>
+  <h3>页面上没有悬浮按钮</h3>
+  <p>确认当前页面地址包含 <code>/MF_auth/</code>；在 <code>chrome://extensions</code> 中确认扩展已加载且为启用状态，修改/更新后需要点「重新加载」并刷新页面。</p>
+  <h3>应用下拉为空或应用加载失败</h3>
+  <p>确认当前环境登录未过期；应用列表只返回当前账号有权限的应用。可点击弹窗顶部「刷新数据」重试。</p>
+  <h3>查询结果为空</h3>
+  <p>先看摘要里的角色总数和详情失败数；如果详情失败数大于 0，结果是不完整的，请刷新重试。若失败数为 0，则说明成功获取详情的角色中确实没有角色命中该节点。</p>
+  <h3>导出按钮是灰色的</h3>
+  <p>需要先选择应用、至少勾选一个角色，并等待角色加载完成；导出进行中也会置灰。按钮文案会显示已选角色数。</p>
+  <h3>与旧的权限同步插件能同时使用吗？</h3>
+  <p>可以。本扩展与 <code>auth-resource-sync</code> 使用独立的目录、脚本、存储和页面元素，互不读写数据；新的紫色悬浮按钮固定在页面右上角，旧插件同步按钮在右下角，两者分开；主界面为居中弹窗。</p>
+
+  <h2>六、更多</h2>
+  <p>本扩展只负责查询与导出；如需修改角色/用户/资源权限，请使用 auth 页面或对应的同步工具。</p>
+  <script src="help.js"></script>
+</body>
+</html>

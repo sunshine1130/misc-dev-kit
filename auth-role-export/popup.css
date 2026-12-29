@@ -1,0 +1,62 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2329;
+  font-size: 13px;
+  background: #fff;
+}
+.are-popup {
+  width: 320px;
+  padding: 14px 16px;
+}
+.are-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.are-popup-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1677ff;
+}
+.are-popup-version {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+.are-popup-desc {
+  margin: 0 0 10px;
+  color: #595959;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.are-popup-tips {
+  padding: 8px 10px;
+  background: #f7f9fc;
+  border-radius: 6px;
+  color: #434343;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.are-popup-tips p {
+  margin: 2px 0;
+}
+.are-popup-tips code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #e6f4ff;
+  color: #1677ff;
+  font-size: 12px;
+}
+.are-popup-footer {
+  margin-top: 12px;
+  text-align: right;
+}
+.are-popup-link {
+  color: #1677ff;
+  font-size: 12px;
+  text-decoration: none;
+}
+.are-popup-link:hover {
+  text-decoration: underline;
+}

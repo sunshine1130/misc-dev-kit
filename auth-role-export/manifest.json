@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Auth Role Export - 角色导出与权限反查",
+  "version": "1.0.0",
+  "description": "只读导出角色及关联人员，反查菜单、按钮、字段权限属于哪些角色",
+  "host_permissions": [
+    "https://*.joyintoy.cn/*",
+    "http://*.joyintoy.cn/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.joyintoy.cn/*",
+        "http://*.joyintoy.cn/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "vendor/xlsx.min.js",
+        "core.js",
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject.js",
+        "content.css",
+        "help.html"
+      ],
+      "matches": [
+        "https://*.joyintoy.cn/*",
+        "http://*.joyintoy.cn/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auth Role Export"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
